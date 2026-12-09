@@ -20,7 +20,11 @@ if (!/^[A-Z][A-Z0-9]{1,7}$/.test(args.prefix)) {
 }
 const esc = s => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 const here = dirname(fileURLToPath(import.meta.url));
-let html = readFileSync(join(here, "..", "assets", "board.html"), "utf8");
+// The template is the one ```html block in board-template.md.
+const md = readFileSync(join(here, "..", "assets", "board-template.md"), "utf8");
+const block = md.match(/^```html\r?\n([\s\S]*?)\r?\n```\s*$/m);
+if (!block) { console.error("No ```html block found in assets/board-template.md"); process.exit(1); }
+let html = block[1] + "\n";
 html = html
   .replaceAll("{{BOARD_TITLE}}", esc(args.title))
   .replaceAll("{{BOARD_SUBTITLE}}", esc(args.subtitle))

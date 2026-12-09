@@ -1,3 +1,13 @@
+# Board page template
+
+The page that `scripts/render-board.mjs` fills in for each project and publishes as the board
+artifact. The script reads the single `html` code block below, replaces `{{BOARD_TITLE}}`,
+`{{BOARD_SUBTITLE}}` and `{{REF_PREFIX}}`, and writes the result to an `.html` file.
+
+Edit the page inside the code block. Keep it as the only code block in this file, and bump
+`template-version` in its meta tag when it changes.
+
+```html
 <title>{{BOARD_TITLE}}</title>
 <meta name="kanban-with-ai-agent" content="template-version=5">
 <meta name="claude:viewport-fit-sides" content="cover">
@@ -1268,3 +1278,4 @@ dialog::backdrop { background: rgba(10, 16, 22, .45); }
   setInterval(() => { if (!drag && !dlg.open) render(); }, 60000);
 })();
 </script>
+```

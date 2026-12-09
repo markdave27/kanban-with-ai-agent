@@ -15,7 +15,7 @@ When the board and the session disagree, Claude flags the card and tells the use
 change. It doesn't silently overwrite the user's edits.
 
 Files in this skill (paths relative to this SKILL.md):
-- `assets/board.html`: the page template, with `{{BOARD_TITLE}}`, `{{BOARD_SUBTITLE}}` and
+- `assets/board-template.md`: the page template, as the one `html` code block in that file, with `{{BOARD_TITLE}}`, `{{BOARD_SUBTITLE}}` and
   `{{REF_PREFIX}}` placeholders and a `template-version` meta tag (`<meta name="kanban-with-ai-agent">`;
   boards published before plugin 2.0.0 carry it as `<meta name="kanban-with-claude">`, which counts the same)
 - `scripts/render-board.mjs`: fills the template for one project
@@ -150,7 +150,7 @@ and how many are out of date or changed since the last check.
 
 ## Upgrade (rolling template improvements out to existing boards)
 
-The template improves over time. When `assets/board.html` changes, bump its `template-version`.
+The template improves over time. When the template in `assets/board-template.md` changes, bump its `template-version`.
 
 To upgrade a board:
 1. Read it with `Artifact action:"read"` on its URL.
@@ -174,7 +174,7 @@ change to the maintainer instead.
 
 The maintainer asked for this skill to grow with use. When they ask for a change to the board,
 like a new column, field or filter, or different sync behaviour:
-1. Edit `assets/board.html` (and the data model and scripts if needed).
+1. Edit the template in `assets/board-template.md` (and the data model and scripts if needed).
 2. Bump `template-version`.
 3. Add a line to the changelog below.
 4. Offer to upgrade the boards listed in the registry.
