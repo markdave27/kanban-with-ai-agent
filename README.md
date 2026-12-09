@@ -97,14 +97,27 @@ To update automatically, open `/plugin`, go to **Marketplaces**, select `kanban-
 turn on auto-update. Your boards and their tasks aren't touched by an update. Claude offers to
 upgrade existing boards when the board template changes.
 
-A new release arrives only when the plugin's version number goes up (it starts at 1.0.0), so you
-won't receive unfinished work.
+A new release arrives only when the plugin's version number goes up, so you won't receive
+unfinished work. See [Releases](https://github.com/markdave27/kanban-with-claude/releases) for what changed.
 
 ## Where things live
 
 - `.claude/kanban.json` in each project: that project's board link. Commit it.
 - `~/.claude/kanban-with-claude/boards.json`: your list of boards, kept outside the plugin so
   updates don't touch it.
+
+## What it runs, stores and sends
+
+- **Runs:** two small Node.js scripts, readable in `skills/kanban-with-claude/scripts/`. They
+  fill in the board template and build the first tasks. They only read and write local files and
+  make no network calls.
+- **Stores locally:** `.claude/kanban.json` in each project, the board list in
+  `~/.claude/kanban-with-claude/boards.json`, and unsaved task drafts in your browser's local storage.
+- **Stores on claude.ai:** each board is a private claude.ai artifact in your own account. Its
+  tasks live in the artifact's database and its images in the artifact's file storage. Nothing is
+  shared unless you share the board yourself.
+- **Sends:** the board page loads its two fonts from Google Fonts (fonts.googleapis.com). There is
+  no analytics or tracking, no other outside service, and the plugin never reads or sends credentials.
 
 ## Requirements
 
