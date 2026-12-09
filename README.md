@@ -90,15 +90,9 @@ the summary in for you.
 
 [Token Dashboard](https://github.com/nateherkai/token-dashboard) reads the session files Claude
 Code saves on your computer and shows where your tokens go: cost per prompt, the tools and files
-that use the most, and how projects compare. It runs locally and needs Python 3.8 or newer.
-
-```
-git clone https://github.com/nateherkai/token-dashboard.git
-cd token-dashboard
-python3 cli.py dashboard
-```
-
-On Windows, use `py -3` instead of `python3`. It opens at http://127.0.0.1:8080.
+that use the most, and how projects compare. It runs locally and needs Python 3.8 or newer. To set
+it up, follow the install steps in its
+[README](https://github.com/nateherkai/token-dashboard#readme).
 
 ## Get updates
 

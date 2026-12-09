@@ -1,3 +1,9 @@
 node_modules/
 .DS_Store
 Thumbs.db
+
+# This repo's own QA board link (not part of the plugin; the directory refuses .claude/ files)
+.claude/
+
+# Local design-tool cache
+.impeccable/
