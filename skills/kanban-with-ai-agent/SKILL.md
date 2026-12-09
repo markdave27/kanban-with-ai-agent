@@ -1,10 +1,10 @@
 ---
-name: kanban-with-claude
-description: Kanban with Claude. Creates and maintains a project's kanban board (Backlog, To do, Ongoing, On hold, Pending, Done, Cancelled) as a claude.ai artifact the user drags cards around on. Claude seeds it with real tasks and keeps it in sync with what each session actually did. Use it for /kanban-with-claude, when the user asks for a kanban, task board, QA board or feedback tracker for the current project, or wants to add, move or review tasks on it. Also use it during every session handover, wrap-up or "pick up from the handoff" in a project that has a board, so the board is reconciled and the user is told which cards to update.
+name: kanban-with-ai-agent
+description: Kanban with AI Agent. Creates and maintains a project's kanban board (Backlog, To do, Ongoing, On hold, Pending, Done, Cancelled) as a claude.ai artifact the user drags cards around on. Claude seeds it with real tasks and keeps it in sync with what each session actually did. Use it for /kanban-with-ai-agent, when the user asks for a kanban, task board, QA board or feedback tracker for the current project, or wants to add, move or review tasks on it. Also use it during every session handover, wrap-up or "pick up from the handoff" in a project that has a board, so the board is reconciled and the user is told which cards to update.
 argument-hint: "[sync | add <task> | upgrade | open]"
 ---
 
-# Kanban with Claude
+# Kanban with AI Agent
 
 One board per project: a private claude.ai artifact where the user keeps QA feedback,
 adjustments and tasks. The user moves cards by hand. Claude reads the board at handovers
@@ -25,16 +25,18 @@ The board registry lives outside the skill, at `~/.claude/kanban-with-claude/boa
 `%USERPROFILE%\.claude\kanban-with-claude\boards.json`). It lists every board this user has made
 (project, path, URL, prefix, template version). It stays out of the skill folder because the skill is
 shared as a plugin and updates replace that folder. Create the file as `[]` if it doesn't exist.
+The folder keeps its original `kanban-with-claude` name from before the plugin was renamed, so
+existing registries keep working; don't move it.
 
 ## Pick the mode from the arguments
 
 | Invocation | Mode |
 |---|---|
-| `/kanban-with-claude` with no board yet for this project | **Create** |
-| `/kanban-with-claude` when the project already has a board | **Open**, then offer **Sync** |
-| `/kanban-with-claude sync`, or any session handover or wrap-up | **Sync** |
-| `/kanban-with-claude add <text>` | **Add** |
-| `/kanban-with-claude upgrade` | **Upgrade** |
+| `/kanban-with-ai-agent` with no board yet for this project | **Create** |
+| `/kanban-with-ai-agent` when the project already has a board | **Open**, then offer **Sync** |
+| `/kanban-with-ai-agent sync`, or any session handover or wrap-up | **Sync** |
+| `/kanban-with-ai-agent add <text>` | **Add** |
+| `/kanban-with-ai-agent upgrade` | **Upgrade** |
 
 **Finding this project's board:** look in these places, in order:
 1. `.claude/kanban.json` in the project root. This is the canonical link.
@@ -60,7 +62,7 @@ launcher button, the README and teammates' bookmarks.
 new sessions:
 ```json
 { "title": "Acme QA Board", "prefix": "ACME", "url": "https://claude.ai/artifact/…",
-  "managedBy": "kanban-with-claude skill. Keep this URL: republish to it, never delete it or create a new board." }
+  "managedBy": "kanban-with-ai-agent skill. Keep this URL: republish to it, never delete it or create a new board." }
 ```
 If the project has a local control panel, launcher or dev dashboard, offer a "QA board"
 button that reads `url` from this file each time it's clicked. Reading it at click time
@@ -238,3 +240,7 @@ Keep the page's behaviour as it is unless the user asks for a change:
 - Plugin 1.0.0 (2026-12-01): Deliberate releases. Skill-only change; the template is unchanged.
   - `plugin.json` now has a `version`. Users get an update only when it is bumped, not on every push.
 - Plugin 1.1.0 (2026-12-01): First versioned release. Ships template v5 (drafts and images).
+- Plugin 2.0.0 (2026-12-09): Renamed from `kanban-with-claude` to `kanban-with-ai-agent`, so it
+  doesn't read as an Anthropic plugin. Skill-only change; the template, boards and registry
+  path are unchanged. The command is now `/kanban-with-ai-agent:kanban-with-ai-agent`, and
+  existing users reinstall under the new name (see the README).

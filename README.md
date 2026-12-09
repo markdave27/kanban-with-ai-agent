@@ -1,4 +1,4 @@
-# Kanban with Claude
+# Kanban with AI Agent
 
 A Claude Code plugin that gives each project a kanban board. The board is a private claude.ai
 artifact where you drag cards between Backlog, To do, Ongoing, On hold, Pending, Done and
@@ -10,18 +10,29 @@ In Claude Code:
 
 ```
 /plugin marketplace add markdave27/kanban-with-claude
-/plugin install kanban-with-claude@kanban-with-claude
+/plugin install kanban-with-ai-agent@kanban-with-ai-agent
 ```
 
 Then, in any project, ask Claude for "a kanban board for this project" or run
-`/kanban-with-claude:kanban-with-claude`.
+`/kanban-with-ai-agent:kanban-with-ai-agent`.
 
 You can also add a word after the command:
 
 ```
-/kanban-with-claude:kanban-with-claude add Fix the login button
-/kanban-with-claude:kanban-with-claude sync
-/kanban-with-claude:kanban-with-claude open
+/kanban-with-ai-agent:kanban-with-ai-agent add Fix the login button
+/kanban-with-ai-agent:kanban-with-ai-agent sync
+/kanban-with-ai-agent:kanban-with-ai-agent open
+```
+
+### Installed it as kanban-with-claude?
+
+Version 2.0.0 renamed the plugin. Your boards, their links and tasks aren't affected. Switch over once:
+
+```
+/plugin uninstall kanban-with-claude@kanban-with-claude
+/plugin marketplace remove kanban-with-claude
+/plugin marketplace add markdave27/kanban-with-claude
+/plugin install kanban-with-ai-agent@kanban-with-ai-agent
 ```
 
 ## Cards
@@ -90,10 +101,10 @@ On Windows, use `py -3` instead of `python3`. It opens at http://127.0.0.1:8080.
 ## Get updates
 
 ```
-/plugin marketplace update kanban-with-claude
+/plugin marketplace update kanban-with-ai-agent
 ```
 
-To update automatically, open `/plugin`, go to **Marketplaces**, select `kanban-with-claude` and
+To update automatically, open `/plugin`, go to **Marketplaces**, select `kanban-with-ai-agent` and
 turn on auto-update. Your boards and their tasks aren't touched by an update. Claude offers to
 upgrade existing boards when the board template changes.
 
@@ -108,7 +119,7 @@ unfinished work. See [Releases](https://github.com/markdave27/kanban-with-claude
 
 ## What it runs, stores and sends
 
-- **Runs:** two small Node.js scripts, readable in `skills/kanban-with-claude/scripts/`. They
+- **Runs:** two small Node.js scripts, readable in `skills/kanban-with-ai-agent/scripts/`. They
   fill in the board template and build the first tasks. They only read and write local files and
   make no network calls.
 - **Stores locally:** `.claude/kanban.json` in each project, the board list in
