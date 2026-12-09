@@ -16,17 +16,18 @@ change. It doesn't silently overwrite the user's edits.
 
 Files in this skill (paths relative to this SKILL.md):
 - `assets/board.html`: the page template, with `{{BOARD_TITLE}}`, `{{BOARD_SUBTITLE}}` and
-  `{{REF_PREFIX}}` placeholders and a `template-version` meta tag
+  `{{REF_PREFIX}}` placeholders and a `template-version` meta tag (`<meta name="kanban-with-ai-agent">`;
+  boards published before plugin 2.0.0 carry it as `<meta name="kanban-with-claude">`, which counts the same)
 - `scripts/render-board.mjs`: fills the template for one project
 - `scripts/build-seed.mjs`: turns a task list into documents and an ArtifactData batch, using real timestamps
 - `references/data-model.md`: task fields, sync states and how to write each case. Read it before any write.
 
-The board registry lives outside the skill, at `~/.claude/kanban-with-claude/boards.json` (on Windows,
-`%USERPROFILE%\.claude\kanban-with-claude\boards.json`). It lists every board this user has made
+The board registry lives outside the skill, at `~/.claude/kanban-with-ai-agent/boards.json` (on Windows,
+`%USERPROFILE%\.claude\kanban-with-ai-agent\boards.json`). It lists every board this user has made
 (project, path, URL, prefix, template version). It stays out of the skill folder because the skill is
 shared as a plugin and updates replace that folder. Create the file as `[]` if it doesn't exist.
-The folder keeps its original `kanban-with-claude` name from before the plugin was renamed, so
-existing registries keep working; don't move it.
+Before plugin 2.0.0 the folder was `~/.claude/kanban-with-claude/`. If the new file is missing and
+the old one exists, move the old folder to the new name once (keep the file as it is), then use it.
 
 ## Pick the mode from the arguments
 
@@ -41,7 +42,7 @@ existing registries keep working; don't move it.
 **Finding this project's board:** look in these places, in order:
 1. `.claude/kanban.json` in the project root. This is the canonical link.
 2. A `kanban-board` project memory.
-3. An entry in the registry (`~/.claude/kanban-with-claude/boards.json`) whose `path` matches the working directory.
+3. An entry in the registry (`~/.claude/kanban-with-ai-agent/boards.json`) whose `path` matches the working directory.
 4. `Artifact action:"list"`, looking for a title ending in "QA Board" or "Board" that
    matches the project. Ask before you assume this one is right.
 
@@ -100,7 +101,7 @@ means the button keeps working without changes to the button.
 6. **Register it**, so later sessions and other projects can find it:
    - Write `.claude/kanban.json` in the project root (format above), and tell the user to
      commit it. Check that `.gitignore` doesn't exclude it.
-   - Add an entry to the registry, `~/.claude/kanban-with-claude/boards.json`.
+   - Add an entry to the registry, `~/.claude/kanban-with-ai-agent/boards.json`.
    - Save a project memory named `kanban-board` with the URL, title and prefix, and a note
      that handovers must run this skill's Sync mode. Add its line to MEMORY.md.
      If the memory system isn't available, tell the user to keep the link.
@@ -241,6 +242,9 @@ Keep the page's behaviour as it is unless the user asks for a change:
   - `plugin.json` now has a `version`. Users get an update only when it is bumped, not on every push.
 - Plugin 1.1.0 (2026-12-01): First versioned release. Ships template v5 (drafts and images).
 - Plugin 2.0.0 (2026-12-09): Renamed from `kanban-with-claude` to `kanban-with-ai-agent`, so it
-  doesn't read as an Anthropic plugin. Skill-only change; the template, boards and registry
-  path are unchanged. The command is now `/kanban-with-ai-agent:kanban-with-ai-agent`, and
+  doesn't read as an Anthropic plugin. The GitHub repo is now `markdave27/kanban-with-ai-agent`
+  (the old URL redirects). The command is now `/kanban-with-ai-agent:kanban-with-ai-agent`, and
   existing users reinstall under the new name (see the README).
+  - The registry moved to `~/.claude/kanban-with-ai-agent/boards.json`; an old one is moved over once.
+  - The template's meta tag is now named `kanban-with-ai-agent`. Its behaviour is unchanged, so it
+    stays template version 5 and existing boards need no upgrade.

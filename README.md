@@ -9,7 +9,7 @@ Cancelled. Claude seeds it with real tasks and reconciles it with what each sess
 In Claude Code:
 
 ```
-/plugin marketplace add markdave27/kanban-with-claude
+/plugin marketplace add markdave27/kanban-with-ai-agent
 /plugin install kanban-with-ai-agent@kanban-with-ai-agent
 ```
 
@@ -26,12 +26,14 @@ You can also add a word after the command:
 
 ### Installed it as kanban-with-claude?
 
-Version 2.0.0 renamed the plugin. Your boards, their links and tasks aren't affected. Switch over once:
+Version 2.0.0 renamed the plugin and its GitHub repo (the old URL redirects). Your boards, their
+links and tasks aren't affected, and Claude moves your board list to `~/.claude/kanban-with-ai-agent/`
+the first time it needs it. Switch over once:
 
 ```
 /plugin uninstall kanban-with-claude@kanban-with-claude
 /plugin marketplace remove kanban-with-claude
-/plugin marketplace add markdave27/kanban-with-claude
+/plugin marketplace add markdave27/kanban-with-ai-agent
 /plugin install kanban-with-ai-agent@kanban-with-ai-agent
 ```
 
@@ -109,12 +111,12 @@ turn on auto-update. Your boards and their tasks aren't touched by an update. Cl
 upgrade existing boards when the board template changes.
 
 A new release arrives only when the plugin's version number goes up, so you won't receive
-unfinished work. See [Releases](https://github.com/markdave27/kanban-with-claude/releases) for what changed.
+unfinished work. See [Releases](https://github.com/markdave27/kanban-with-ai-agent/releases) for what changed.
 
 ## Where things live
 
 - `.claude/kanban.json` in each project: that project's board link. Commit it.
-- `~/.claude/kanban-with-claude/boards.json`: your list of boards, kept outside the plugin so
+- `~/.claude/kanban-with-ai-agent/boards.json`: your list of boards, kept outside the plugin so
   updates don't touch it.
 
 ## What it runs, stores and sends
@@ -123,7 +125,7 @@ unfinished work. See [Releases](https://github.com/markdave27/kanban-with-claude
   fill in the board template and build the first tasks. They only read and write local files and
   make no network calls.
 - **Stores locally:** `.claude/kanban.json` in each project, the board list in
-  `~/.claude/kanban-with-claude/boards.json`, and unsaved task drafts in your browser's local storage.
+  `~/.claude/kanban-with-ai-agent/boards.json`, and unsaved task drafts in your browser's local storage.
 - **Stores on claude.ai:** each board is a private claude.ai artifact in your own account. Its
   tasks live in the artifact's database and its images in the artifact's file storage. Nothing is
   shared unless you share the board yourself.
