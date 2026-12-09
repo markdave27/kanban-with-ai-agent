@@ -5,5 +5,6 @@
   "author": { "name": "Mark Dave Alonzo" },
   "repository": "https://github.com/markdave27/kanban-with-claude",
   "license": "MIT",
+  "icon": ".claude-plugin/icon.jpg",
   "keywords": ["kanban", "tasks", "qa", "artifact", "handoff"]
 }
