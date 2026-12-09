@@ -115,9 +115,8 @@ unfinished work. See [Releases](https://github.com/markdave27/kanban-with-ai-age
 
 ## What it runs, stores and sends
 
-- **Runs:** two small Node.js scripts, readable in `skills/kanban-with-ai-agent/scripts/`. They
-  fill in the board template and build the first tasks. They only read and write local files and
-  make no network calls.
+- **Runs:** no scripts. Claude fills in the board template and writes the first tasks with its own
+  file tools, and reads the clock with the system `date` command for timestamps.
 - **Stores locally:** `.claude/kanban.json` in each project, the board list in
   `~/.claude/kanban-with-ai-agent/boards.json`, and unsaved task drafts in your browser's local storage.
 - **Stores on claude.ai:** each board is a private claude.ai artifact in your own account. Its
@@ -128,4 +127,4 @@ unfinished work. See [Releases](https://github.com/markdave27/kanban-with-ai-age
 
 ## Requirements
 
-A claude.ai account with artifacts, plus Node.js, which runs the helper scripts.
+A claude.ai account with artifacts.

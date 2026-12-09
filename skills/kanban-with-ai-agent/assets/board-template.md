@@ -1,8 +1,8 @@
 # Board page template
 
-The page that `scripts/render-board.mjs` fills in for each project and publishes as the board
-artifact. The script reads the single `html` code block below, replaces `{{BOARD_TITLE}}`,
-`{{BOARD_SUBTITLE}}` and `{{REF_PREFIX}}`, and writes the result to an `.html` file.
+The page Claude fills in for each project and publishes as the board artifact. Claude takes the
+single `html` code block below, replaces `{{BOARD_TITLE}}`, `{{BOARD_SUBTITLE}}` and
+`{{REF_PREFIX}}`, and writes the result to an `.html` file (see "Rendering the page" in SKILL.md).
 
 Edit the page inside the code block. Keep it as the only code block in this file, and bump
 `template-version` in its meta tag when it changes.

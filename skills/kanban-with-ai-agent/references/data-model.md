@@ -76,4 +76,5 @@ never in the database, so Sync never sees them.
   `syncedAt = updatedAt = now`).
 - **Clearing drift once resolved**: `update` with `{drift: {"__delete__": true}}` or `drift: null`.
 
-`now` means the machine clock: run `node -e "console.log(new Date().toISOString())"`.
+`now` means the machine clock: run `date -u +%Y-%m-%dT%H:%M:%SZ` (in PowerShell,
+`(Get-Date).ToUniversalTime().ToString("yyyy-MM-ddTHH:mm:ssZ")`).

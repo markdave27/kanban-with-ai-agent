@@ -18,8 +18,6 @@ Files in this skill (paths relative to this SKILL.md):
 - `assets/board-template.md`: the page template, as the one `html` code block in that file, with `{{BOARD_TITLE}}`, `{{BOARD_SUBTITLE}}` and
   `{{REF_PREFIX}}` placeholders and a `template-version` meta tag (`<meta name="kanban-with-ai-agent">`;
   boards published before plugin 2.0.0 carry it as `<meta name="kanban-with-claude">`, which counts the same)
-- `scripts/render-board.mjs`: fills the template for one project
-- `scripts/build-seed.mjs`: turns a task list into documents and an ArtifactData batch, using real timestamps
 - `references/data-model.md`: task fields, sync states and how to write each case. Read it before any write.
 
 The board registry lives outside the skill, at `~/.claude/kanban-with-ai-agent/boards.json` (on Windows,
@@ -78,7 +76,8 @@ means the button keeps working without changes to the button.
    - prefix: 2-5 capital letters from the project's initials (VMA for Vendo Machine Automations)
 
    If the user named it, use their name.
-2. **Render the page.** `node <skill>/scripts/render-board.mjs --title ... --subtitle ... --prefix ... --out <scratchpad>/<slug>-board.html`
+2. **Render the page.** Fill the template for this project (see **Rendering the page** below) and
+   save it as `<scratchpad>/<slug>-board.html`.
 3. **Publish it.** Use the Artifact tool:
    - Run the `quickstart` call the Artifact tool requires for a new artifact first (intent "other", `design_systems: false`).
    - The template already follows the page contract, so don't redesign it.
@@ -91,11 +90,8 @@ means the button keeps working without changes to the button.
 
    Don't invent example tasks. If nothing is known, leave the board empty; the page has an empty state.
 
-   Then:
-   - Write the list to `<scratchpad>/kanban-seed/tasks.json` in the format at the top of `build-seed.mjs`,
-     each task as a user story (`asA`, `description` as "I want to", `soThat`).
-   - Run `node build-seed.mjs <tasks.json> <scratchpad>/kanban-seed`.
-   - Send `batch.json`'s entries as one `ArtifactData` `batch` call.
+   Then write each task as a `tasks/<id>` document (see **Seeding cards** below) and send them,
+   plus `meta/handoff`, as one `ArtifactData` `batch` call (split it if it has more than 50 writes).
 5. **Check once.** `ArtifactData list` on `tasks` with `limit: 3`, to confirm the documents
    landed and the timestamps aren't in the future.
 6. **Register it**, so later sessions and other projects can find it:
@@ -106,6 +102,38 @@ means the button keeps working without changes to the button.
      that handovers must run this skill's Sync mode. Add its line to MEMORY.md.
      If the memory system isn't available, tell the user to keep the link.
 7. **Report.** Give the URL, the cards per column, and one line on how the sync flags work.
+
+### Rendering the page
+
+The page is the one ```` ```html ```` code block in `assets/board-template.md`. Read that file and
+take everything between the opening ```` ```html ```` line and the closing ```` ``` ```` line. Then:
+- Replace every `{{BOARD_TITLE}}` with the title and every `{{BOARD_SUBTITLE}}` with the subtitle,
+  HTML-escaped (`&` → `&amp;`, `<` → `&lt;`, `>` → `&gt;`, `"` → `&quot;`).
+- Replace every `{{REF_PREFIX}}` with the prefix. It must be 2-8 capital letters or digits starting
+  with a letter (for example VMA); ask for another if it isn't.
+- Check that no `{{` is left, and note the number in its `template-version` meta tag.
+- Write the result with your file tools, exactly as it is otherwise. Don't reformat or edit the page.
+
+### Seeding cards
+
+Get one timestamp `now` from the machine clock first (see Sync) and use it for every card. Give
+each task a kebab-case id (unique, `a-z`, `0-9` and `-`, up to 81 characters) and write one
+`set` per task in collection `tasks`:
+```json
+{ "ref": 1, "title": "...", "asA": "...", "description": "...", "soThat": "...",
+  "guardrails": "", "doneIf": "", "url": "", "status": "todo", "priority": null,
+  "order": 1000, "createdAt": "<now>", "updatedAt": "<now>", "lastEditBy": "claude",
+  "syncedAt": "<now>", "drift": null,
+  "history": [{ "at": "<now>", "from": null, "to": "todo", "by": "claude" }] }
+```
+- `ref` counts up from 1 (or from the board's highest `ref` + 1).
+- `status` is one of the seven column ids, and `priority` is `critical`, `high`, `medium`, `low`
+  or `null`. Fix any other value before writing.
+- `order` counts up by 1000 within each column, in the order the tasks are listed.
+- Fields you don't know stay empty strings; only `title` is required.
+
+Add `{"op": "set", "collection": "meta", "doc_id": "handoff", "data": {"checkedAt": "<now>",
+"summary": "Board created and filled by Claude."}}` as the last write.
 
 ## Sync (every handover, and on request)
 
@@ -128,7 +156,8 @@ means the button keeps working without changes to the button.
 
    If nothing needs the user, say "Board is in sync."
 
-Use the machine clock for every timestamp (`node -e "console.log(new Date().toISOString())"`).
+Use the machine clock for every timestamp: run `date -u +%Y-%m-%dT%H:%M:%SZ` (in PowerShell,
+`(Get-Date).ToUniversalTime().ToString("yyyy-MM-ddTHH:mm:ssZ")`).
 A hand-typed time can land in the future. Then the user's next edits look older than
 Claude's check, and they won't be flagged.
 
@@ -154,7 +183,8 @@ The template improves over time. When the template in `assets/board-template.md`
 
 To upgrade a board:
 1. Read it with `Artifact action:"read"` on its URL.
-2. Re-render it with that board's own title, subtitle and prefix (take them from the page you read).
+2. Render the page again (see **Rendering the page**) with that board's own title, subtitle and
+   prefix, taken from the page you read.
 3. Publish to the same `url`. Leave out `capabilities` so the stored declaration carries over,
    except when the read shows the board lacks one the template needs. A board below v5 has no
    `assets`, so pass the full set once: `{"db": {}, "user": {}, "assets": {}}`, restating any
@@ -174,7 +204,7 @@ change to the maintainer instead.
 
 The maintainer asked for this skill to grow with use. When they ask for a change to the board,
 like a new column, field or filter, or different sync behaviour:
-1. Edit the template in `assets/board-template.md` (and the data model and scripts if needed).
+1. Edit the template in `assets/board-template.md` (and the data model and these steps if needed).
 2. Bump `template-version`.
 3. Add a line to the changelog below.
 4. Offer to upgrade the boards listed in the registry.
@@ -248,3 +278,8 @@ Keep the page's behaviour as it is unless the user asks for a change:
   - The registry moved to `~/.claude/kanban-with-ai-agent/boards.json`; an old one is moved over once.
   - The template's meta tag is now named `kanban-with-ai-agent`. Its behaviour is unchanged, so it
     stays template version 5 and existing boards need no upgrade.
+- Plugin 2.1.0 (2026-12-09): No scripts, so the plugin can be listed in the Claude directory.
+  - The template is now the `html` code block in `assets/board-template.md`; the page is unchanged
+    (still template version 5).
+  - `render-board.mjs` and `build-seed.mjs` are gone. Claude fills the template and writes the seed
+    cards itself, following "Rendering the page" and "Seeding cards".
