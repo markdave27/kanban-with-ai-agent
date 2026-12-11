@@ -125,6 +125,12 @@ unfinished work. See [Releases](https://github.com/markdave27/kanban-with-ai-age
 - **Sends:** the board page loads its two fonts from Google Fonts (fonts.googleapis.com). There is
   no analytics or tracking, no other outside service, and the plugin never reads or sends credentials.
 
+## Support
+
+Report a problem or ask a question in
+[GitHub Issues](https://github.com/markdave27/kanban-with-ai-agent/issues). Include the plugin
+version from `/plugin` and what you asked Claude to do.
+
 ## Requirements
 
 A claude.ai account with artifacts.

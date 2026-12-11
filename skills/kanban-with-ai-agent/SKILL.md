@@ -39,9 +39,8 @@ the old one exists, move the old folder to the new name once (keep the file as i
 
 **Finding this project's board:** look in these places, in order:
 1. `.claude/kanban.json` in the project root. This is the canonical link.
-2. A `kanban-board` project memory.
-3. An entry in the registry (`~/.claude/kanban-with-ai-agent/boards.json`) whose `path` matches the working directory.
-4. `Artifact action:"list"`, looking for a title ending in "QA Board" or "Board" that
+2. An entry in the registry (`~/.claude/kanban-with-ai-agent/boards.json`) whose `path` matches the working directory.
+3. `Artifact action:"list"`, looking for a title ending in "QA Board" or "Board" that
    matches the project. Ask before you assume this one is right.
 
 If a board exists, never create a second one. If the places disagree, `.claude/kanban.json`
@@ -55,7 +54,7 @@ launcher button, the README and teammates' bookmarks.
 - Every later publish (upgrades, fixes, renames) goes to the same `url`.
 - A rename changes only `<title>`, never the URL.
 - If the board is ever lost, ask the user before making a new one. Then update
-  `.claude/kanban.json`, the memory and the registry together.
+  `.claude/kanban.json` and the registry together.
 
 `.claude/kanban.json` is committed with the project, so the link survives new machines and
 new sessions:
@@ -98,9 +97,6 @@ means the button keeps working without changes to the button.
    - Write `.claude/kanban.json` in the project root (format above), and tell the user to
      commit it. Check that `.gitignore` doesn't exclude it.
    - Add an entry to the registry, `~/.claude/kanban-with-ai-agent/boards.json`.
-   - Save a project memory named `kanban-board` with the URL, title and prefix, and a note
-     that handovers must run this skill's Sync mode. Add its line to MEMORY.md.
-     If the memory system isn't available, tell the user to keep the link.
 7. **Report.** Give the URL, the cards per column, and one line on how the sync flags work.
 
 ### Rendering the page
@@ -293,3 +289,7 @@ Keep the page's behaviour as it is unless the user asks for a change:
   directory refused the old JPEG's embedded content-credentials data.
 - Plugin 2.1.3 (2026-12-12): No skill text names an image file, because the directory treats a named
   image as one the plugin's code could run. Skill behaviour is unchanged.
+- Plugin 2.1.4 (2026-12-12): The plugin ships no image. The directory's automated review refuses
+  images it can't check, and the listing keeps the icon given at submission.
+  - The skill no longer reads or writes Claude's memory. Boards are found through
+    `.claude/kanban.json` and the registry, and the skill's description covers handovers.
