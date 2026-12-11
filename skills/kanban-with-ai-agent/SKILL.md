@@ -105,14 +105,17 @@ means the button keeps working without changes to the button.
 
 ### Rendering the page
 
-The page is the one ```` ```html ```` code block in `assets/board-template.md`. Read that file and
-take everything between the opening ```` ```html ```` line and the closing ```` ``` ```` line. Then:
-- Replace every `{{BOARD_TITLE}}` with the title and every `{{BOARD_SUBTITLE}}` with the subtitle,
-  HTML-escaped (`&` → `&amp;`, `<` → `&lt;`, `>` → `&gt;`, `"` → `&quot;`).
-- Replace every `{{REF_PREFIX}}` with the prefix. It must be 2-8 capital letters or digits starting
-  with a letter (for example VMA); ask for another if it isn't.
-- Check that no `{{` is left, and note the number in its `template-version` meta tag.
-- Write the result with your file tools, exactly as it is otherwise. Don't reformat or edit the page.
+The page is the one ```` ```html ```` code block in `assets/board-template.md`, about 66 KB. Never
+retype it: copy the file and edit only the parts below, so the page stays byte for byte as it is.
+1. Copy `assets/board-template.md` to `<scratchpad>/<slug>-board.html` (a plain file copy).
+2. In the copy, use Edit to delete everything above the code block, up to and including the
+   ```` ```html ```` line, and then the closing ```` ``` ```` line at the end of the file.
+3. Use Edit with `replace_all` to replace every `{{BOARD_TITLE}}` with the title and every
+   `{{BOARD_SUBTITLE}}` with the subtitle, HTML-escaped (`&` → `&amp;`, `<` → `&lt;`, `>` → `&gt;`,
+   `"` → `&quot;`), and every `{{REF_PREFIX}}` with the prefix. The prefix must be 2-8 capital
+   letters or digits starting with a letter (for example VMA); ask for another if it isn't.
+4. Check the copy: its first line is `<title>…`, it has no `{{` and no ```` ``` ```` line left, and
+   note the number in its `template-version` meta tag.
 
 ### Seeding cards
 
@@ -283,3 +286,6 @@ Keep the page's behaviour as it is unless the user asks for a change:
     (still template version 5).
   - `render-board.mjs` and `build-seed.mjs` are gone. Claude fills the template and writes the seed
     cards itself, following "Rendering the page" and "Seeding cards".
+- Plugin 2.1.1 (2026-12-12): Rendering copies the template and edits only the placeholders and the
+  code-block lines, so Claude never retypes the 66 KB page. Tested end to end: the page is
+  byte-identical to the old script's, and seeded cards show correctly on a live board.
