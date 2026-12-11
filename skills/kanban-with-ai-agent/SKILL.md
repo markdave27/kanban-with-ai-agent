@@ -289,5 +289,7 @@ Keep the page's behaviour as it is unless the user asks for a change:
 - Plugin 2.1.1 (2026-12-12): Rendering copies the template and edits only the placeholders and the
   code-block lines, so Claude never retypes the 66 KB page. Tested end to end: the page is
   byte-identical to the old script's, and seeded cards show correctly on a live board.
-- Plugin 2.1.2 (2026-12-12): The icon is now a 512 px PNG with no embedded metadata
-  (`.claude-plugin/icon.png`). The directory refused the old JPEG's embedded content-credentials data.
+- Plugin 2.1.2 (2026-12-12): The plugin icon is now a 512 px PNG with no embedded metadata. The
+  directory refused the old JPEG's embedded content-credentials data.
+- Plugin 2.1.3 (2026-12-12): No skill text names an image file, because the directory treats a named
+  image as one the plugin's code could run. Skill behaviour is unchanged.
