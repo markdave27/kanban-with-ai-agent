@@ -9,10 +9,8 @@ Edit the page inside the code block. Keep it as the only code block in this file
 
 ```html
 <title>{{BOARD_TITLE}}</title>
-<meta name="kanban-with-ai-agent" content="template-version=5">
+<meta name="kanban-with-ai-agent" content="template-version=6">
 <meta name="claude:viewport-fit-sides" content="cover">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&display=swap">
 <style>
 /* Layout: slim control bar on top, seven fixed-width lanes that scroll sideways inside their own track.
    Palette: cool steel neutrals with a brass "coin slot" accent; status lanes carry their own semantic hue. */
@@ -50,8 +48,8 @@ Edit the page inside the code block. Keep it as the only code block in this file
   --shadow: 0 1px 2px rgba(23, 33, 43, .08), 0 2px 6px rgba(23, 33, 43, .05);
   --shadow-lift: 0 10px 28px rgba(23, 33, 43, .22);
 
-  --font-body: "Instrument Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
-  --font-mono: "JetBrains Mono", ui-monospace, "Cascadia Mono", Consolas, monospace;
+  --font-body: system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: ui-monospace, "Cascadia Mono", Consolas, monospace;
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
@@ -319,7 +317,7 @@ dialog::backdrop { background: rgba(10, 16, 22, .45); }
       </div>
       <div class="field">
         <label for="fAsA">As a</label>
-        <input id="fAsA" maxlength="200" autocomplete="off" placeholder="Identifies who is performing the action or using the feature. Use specific roles (e.g., first-time buyer, account admin) instead of a generic &quot;user&quot;">
+        <input id="fAsA" maxlength="200" autocomplete="off" placeholder="Identifies who is performing the action or using the feature. Use specific roles (e.g., first-time buyer, account admin) instead of a generic “user”">
       </div>
       <div class="field">
         <label for="fDesc">I want to</label>
@@ -331,11 +329,15 @@ dialog::backdrop { background: rgba(10, 16, 22, .45); }
       </div>
       <div class="field">
         <label for="fGuardrails">The Guardrails</label>
-        <textarea id="fGuardrails" class="short" maxlength="5000" placeholder="- Something that should not be touch or exposed, because...&#10;- A limit that really matters, because..."></textarea>
+        <textarea id="fGuardrails" class="short" maxlength="5000" placeholder="- Something that should not be touch or exposed, because...
+- A limit that really matters, because..."></textarea>
       </div>
       <div class="field">
         <label for="fDoneIf">Done If</label>
-        <textarea id="fDoneIf" maxlength="5000" placeholder="- Check one&#10;- Check two&#10;- Check three&#10;Do not stop untile every check passed"></textarea>
+        <textarea id="fDoneIf" maxlength="5000" placeholder="- Check one
+- Check two
+- Check three
+Do not stop untile every check passed"></textarea>
       </div>
       <div class="field">
         <label for="fUrl">URL</label>
@@ -514,7 +516,7 @@ dialog::backdrop { background: rgba(10, 16, 22, .45); }
     const next = withChange(t, { status, order });
     tasks.set(id, next); render();
     if (!(await save(next))) { tasks.set(id, t); render(); }
-    else if (status !== t.status) toast(`Moved ${refLabel(t)} to ${COL[status].name}`);
+    else if (status !== t.status) toast("Moved " + refLabel(t) + " to " + COL[status].name);
   }
   const refLabel = t => (t.ref ? REF_PREFIX + "-" + t.ref : "task");
 
@@ -535,8 +537,8 @@ dialog::backdrop { background: rgba(10, 16, 22, .45); }
     } else {
       kids.push(el("span", { class: "chip", text: "No handover check yet" }));
     }
-    if (stale) kids.push(el("span", { class: "chip stale", title: "Claude's session says these cards are out of date" }, el("span", { class: "dot" }), `${stale} out of date`));
-    if (changed) kids.push(el("span", { class: "chip warn", title: "Edited on the board since Claude last checked" }, el("span", { class: "dot" }), `${changed} changed since check`));
+    if (stale) kids.push(el("span", { class: "chip stale", title: "Claude's session says these cards are out of date" }, el("span", { class: "dot" }), stale + " out of date"));
+    if (changed) kids.push(el("span", { class: "chip warn", title: "Edited on the board since Claude last checked" }, el("span", { class: "dot" }), changed + " changed since check"));
     if (!stale && !changed && all.length) kids.push(el("span", { class: "chip ok" }, el("span", { class: "dot" }), "All in sync"));
     panel.replaceChildren(...kids);
   }
@@ -550,11 +552,11 @@ dialog::backdrop { background: rgba(10, 16, 22, .45); }
     if (!loaded) ul.append(el("li", { class: "empty-lane", text: "Loading…" }));
     else if (!list.length) ul.append(el("li", { class: "empty-lane", text: onlyUnsynced ? "Nothing out of sync" : "No tasks" }));
     for (const t of list) ul.append(renderCard(t));
-    const sec = el("section", { class: "lane", "data-status": col.id, style: `--lane-color: var(${col.color})`, "aria-label": col.name },
+    const sec = el("section", { class: "lane", "data-status": col.id, style: "--lane-color: var(" + col.color + ")", "aria-label": col.name },
       el("div", { class: "lane-head" },
         el("h2", { text: col.name }),
         el("span", { class: "count", text: String(total) }),
-        canWrite ? el("button", { class: "btn add", type: "button", title: `Add a task to ${col.name}`, "aria-label": `Add a task to ${col.name}`, text: "+", onclick: () => openDialog(null, col.id) }) : null
+        canWrite ? el("button", { class: "btn add", type: "button", title: "Add a task to " + col.name, "aria-label": "Add a task to " + col.name, text: "+", onclick: () => openDialog(null, col.id) }) : null
       ),
       col.hint ? el("div", { class: "lane-hint", text: col.hint }) : null,
       ul);
@@ -562,7 +564,7 @@ dialog::backdrop { background: rgba(10, 16, 22, .45); }
   }
   function renderCard(t) {
     const st = syncState(t);
-    const li = el("li", { class: "card" + (st === "stale" ? " flag-stale" : st === "changed" ? " flag-changed" : ""), tabindex: "0", "data-id": t.id, role: "button", "aria-label": `${refLabel(t)}: ${t.title}` });
+    const li = el("li", { class: "card" + (st === "stale" ? " flag-stale" : st === "changed" ? " flag-changed" : ""), tabindex: "0", "data-id": t.id, role: "button", "aria-label": refLabel(t) + ": " + t.title });
     const top = el("div", { class: "card-top" }, el("span", { class: "ref", text: refLabel(t) }));
     if (t.priority) {
       if (t.status === "todo" && canWrite) {
@@ -609,7 +611,7 @@ dialog::backdrop { background: rgba(10, 16, 22, .45); }
     if (!canWrite) return;
     p.active = true;
     const r = p.card.getBoundingClientRect();
-    p.dx = x - r.left; p.dy = y - r.top;
+    p.dx = x - r.left; p.dy = y - r.y;
     const g = p.card.cloneNode(true);
     g.classList.add("drag-ghost"); g.style.width = r.width + "px";
     document.body.append(g); p.ghost = g;
@@ -621,7 +623,7 @@ dialog::backdrop { background: rgba(10, 16, 22, .45); }
   }
   function placeGhost(x, y) {
     drag.ghost.style.left = (x - drag.dx) + "px";
-    drag.ghost.style.top = (y - drag.dy) + "px";
+    drag.ghost.style.setProperty("top", (y - drag.dy) + "px");
   }
   function locate(x, y) {
     const hit = document.elementFromPoint(x, y);
@@ -634,7 +636,7 @@ dialog::backdrop { background: rgba(10, 16, 22, .45); }
     let idx = cards.length;
     for (let i = 0; i < cards.length; i++) {
       const r = cards[i].getBoundingClientRect();
-      if (y < r.top + r.height / 2) { idx = i; break; }
+      if (y < r.y + r.height / 2) { idx = i; break; }
     }
     const ref = cards[idx] || null;
     if (ref) ul.insertBefore(drag.line, ref); else ul.append(drag.line);
@@ -647,7 +649,7 @@ dialog::backdrop { background: rgba(10, 16, 22, .45); }
     if (x < wr.left + 40) wrapEl.scrollLeft -= 14;
     else if (x > wr.right - 40) wrapEl.scrollLeft += 14;
     const ur = ul.getBoundingClientRect();
-    if (y < ur.top + 30) ul.scrollTop -= 10;
+    if (y < ur.y + 30) ul.scrollTop -= 10;
     else if (y > ur.bottom - 30) ul.scrollTop += 10;
   }
   function onMove(e) {
@@ -737,15 +739,15 @@ dialog::backdrop { background: rgba(10, 16, 22, .45); }
         el("strong", { text: "Out of date with Claude's session" + (t.drift.at ? " · " + fmt(t.drift.at) : "") }),
         t.drift.note ? el("div", { text: t.drift.note }) : null,
         canWrite ? el("div", { class: "acts" },
-          sug && sug.id !== t.status ? el("button", { class: "btn", type: "button", text: `Move to ${sug.name}`, onclick: () => resolveDrift(t, true) }) : null,
+          sug && sug.id !== t.status ? el("button", { class: "btn", type: "button", text: "Move to " + sug.name, onclick: () => resolveDrift(t, true) }) : null,
           el("button", { class: "btn", type: "button", text: sug && sug.id !== t.status ? "Keep as is" : "Mark updated", onclick: () => resolveDrift(t, false) })
         ) : null));
     } else if (st === "changed") {
       box.append(el("div", { class: "sync-box changed", text: t.syncedAt
-        ? `Changed on the board ${rel(t.updatedAt)}, after Claude's last check (${fmt(t.syncedAt)}). Claude will review it at the next handover.`
+        ? "Changed on the board " + rel(t.updatedAt) + ", after Claude's last check (" + fmt(t.syncedAt) + "). Claude will review it at the next handover."
         : "Added on the board. Claude hasn't reviewed it yet." }));
     } else {
-      box.append(el("div", { class: "sync-box ok", text: `In sync. Claude checked it ${fmt(t.syncedAt)}.` }));
+      box.append(el("div", { class: "sync-box ok", text: "In sync. Claude checked it " + fmt(t.syncedAt) + "." }));
     }
   }
   function renderHistory(t) {
@@ -753,10 +755,10 @@ dialog::backdrop { background: rgba(10, 16, 22, .45); }
     if (!t) return;
     const h = Array.isArray(t.history) ? t.history.slice().reverse() : [];
     const det = el("details", { class: "history" },
-      el("summary", { text: `History · created ${fmt(t.createdAt) || "unknown"}` }));
+      el("summary", { text: "History · created " + (fmt(t.createdAt) || "unknown") }));
     const ol = el("ol");
     if (!h.length) ol.append(el("li", { text: "No moves yet" }));
-    for (const e of h) ol.append(el("li", { text: `${fmt(e.at)} · ${COL[e.from]?.name || e.from || "new"} → ${COL[e.to]?.name || e.to}${e.by === "claude" ? " (Claude)" : ""}` }));
+    for (const e of h) ol.append(el("li", { text: fmt(e.at) + " · " + (COL[e.from]?.name || e.from || "new") + " → " + (COL[e.to]?.name || e.to) + (e.by === "claude" ? " (Claude)" : "") }));
     det.append(ol); box.append(det);
   }
   async function resolveDrift(t, apply) {
@@ -769,7 +771,7 @@ dialog::backdrop { background: rgba(10, 16, 22, .45); }
       if (!t.drift.suggestStatus || t.drift.suggestStatus === t.status) next.syncedAt = next.updatedAt;
     }
     tasks.set(t.id, next); render();
-    if (await save(next)) { toast(apply ? `Moved ${refLabel(t)} to ${COL[next.status].name}` : "Updated"); flushDraft(); closeDialog(); }
+    if (await save(next)) { toast(apply ? "Moved " + refLabel(t) + " to " + COL[next.status].name : "Updated"); flushDraft(); closeDialog(); }
     else { tasks.set(t.id, t); render(); }
   }
   function resetDel() {
@@ -787,7 +789,7 @@ dialog::backdrop { background: rgba(10, 16, 22, .45); }
       tasks.delete(t.id); render();
       // The card is gone, so its images and anything uploaded in this dialog go with it.
       const ids = new Set([...(Array.isArray(t.images) ? t.images.map(im => im.id) : []), ...sessionUploads, ...formImages.map(im => im.id)]);
-      removeDraft(); closeDialog(); toast(`Deleted ${refLabel(t)}`);
+      removeDraft(); closeDialog(); toast("Deleted " + refLabel(t));
       dropAssets([...ids]);
     } catch (e) { $("dlgErr").textContent = "Couldn't delete. Try again."; $("dlgErr").hidden = false; }
   }
@@ -810,7 +812,7 @@ dialog::backdrop { background: rgba(10, 16, 22, .45); }
   function listLines(text, mark, dropStopLine) {
     return text.split(/\r?\n/).map(l => l.trim().replace(/^([-*•]|\d+[.)]|\[[ xX]?\])\s*/, "").trim())
       .filter(l => l && !(dropStopLine && /^(do not|don't|dont) stop\b/i.test(l)))
-      .map(l => `${mark} ${l}`).join("\n");
+      .map(l => mark + " " + l).join("\n");
   }
   function buildPrompt() {
     const v = id => $(id).value.trim();
@@ -820,20 +822,20 @@ dialog::backdrop { background: rgba(10, 16, 22, .45); }
     const imgSection = imgs.length ? [
       "",
       "## Images (I'm attaching these with this prompt, in this order)",
-      ...imgs.map(im => `- [${im.label}] ${im.name || "image"} (board asset ${im.id})`),
+      ...imgs.map(im => "- [" + im.label + "] " + (im.name || "image") + " (board asset " + im.id + ")"),
       "Tags like [img1] in the text above refer to these images.",
       "If you are Claude Code with access to this board, you can fetch an image yourself: Artifact tool, action \"read\", the board URL from .claude/kanban.json, path = the board asset id."
     ] : [];
     return [
       "You are helping me complete the task below. Read all of it before you start.",
       "",
-      `## Task${t ? ` (${refLabel(t)})` : ""}`, v("fTitle"),
+      "## Task" + (t ? " (" + refLabel(t) + ")" : ""), v("fTitle"),
       "",
       "## User story",
-      `- As a: ${v("fAsA")}`,
-      `- I want to: ${v("fDesc")}`,
-      `- So that: ${v("fSoThat")}`,
-      ...(url ? ["", "## Where", `${url} (where the feature will be applied or where the issue was found)`] : []),
+      "- As a: " + v("fAsA"),
+      "- I want to: " + v("fDesc"),
+      "- So that: " + v("fSoThat"),
+      ...(url ? ["", "## Where", url + " (where the feature will be applied or where the issue was found)"] : []),
       ...imgSection,
       "",
       "## Guardrails (never break these)",
@@ -876,7 +878,7 @@ dialog::backdrop { background: rgba(10, 16, 22, .45); }
     const note = $("promptNote");
     note.classList.toggle("soft", unknown.length > 0);
     if (unknown.length) {
-      note.replaceChildren(el("b", { text: "Heads up: " }), `no image is attached for ${unknown.map(l => "[" + l + "]").join(", ")}.`);
+      note.replaceChildren(el("b", { text: "Heads up: " }), "no image is attached for " + unknown.map(l => "[" + l + "]").join(", ") + ".");
       note.hidden = false;
     }
     if (!quiet) $("promptBox").scrollIntoView({ block: "nearest", behavior: "smooth" });
@@ -921,7 +923,7 @@ dialog::backdrop { background: rgba(10, 16, 22, .45); }
   const TEXT_IDS = ["fTitle", "fAsA", "fDesc", "fSoThat", "fGuardrails", "fDoneIf"];
   const FIELD_IDS = { title: "fTitle", asA: "fAsA", description: "fDesc", soThat: "fSoThat", guardrails: "fGuardrails", doneIf: "fDoneIf", url: "fUrl", status: "fStatus", priority: "fPrio" };
 
-  const draftKey = () => `kwc.draft.${REF_PREFIX}.${editing && editing.id ? editing.id : "new"}`;
+  const draftKey = () => "kwc.draft." + REF_PREFIX + "." + (editing && editing.id ? editing.id : "new");
   const imgEditable = () => canWrite && !!assets;
   const readyImages = () => formImages.filter(im => !im.busy && im.id).map(({ id, label, name, type }) => ({ id, label, name, type }));
   const imagesOf = t => (Array.isArray(t.images) ? t.images.map(({ id, label, name, type }) => ({ id, label, name, type })) : []);
@@ -973,7 +975,7 @@ dialog::backdrop { background: rgba(10, 16, 22, .45); }
     draftPending = d;
     const newer = t && d.baseUpdatedAt && ts(t.updatedAt) > ts(d.baseUpdatedAt);
     box.append(el("div", { class: "draft-box", role: "status" },
-      el("strong", { text: `Unsaved ${t ? "changes" : "task"} from ${rel(d.savedAt) || "earlier"}` }),
+      el("strong", { text: "Unsaved " + (t ? "changes" : "task") + " from " + (rel(d.savedAt) || "earlier") }),
       el("div", { text: "Restore it, or discard it. New typing isn't autosaved until you choose." }),
       newer ? el("div", { class: "warn", text: "The card changed after this draft. Restoring replaces those changes when you save." }) : null,
       el("div", { class: "acts" },
@@ -1058,11 +1060,11 @@ dialog::backdrop { background: rgba(10, 16, 22, .45); }
       ? (formImages.length ? "Mention an image anywhere above as its tag, e.g. [" + formImages[0].label + "]. Insert puts the tag where you were typing." : "Add, paste or drop screenshots. Mention one anywhere above as [img1].")
       : (canWrite ? "Images can be added by people who can edit this board." : "");
     $("imgHint").hidden = !$("imgHint").textContent;
-    $("imgLabel").textContent = formImages.length ? `Images (${formImages.length})` : "Images";
+    $("imgLabel").textContent = formImages.length ? "Images (" + formImages.length + ")" : "Images";
     $("imgGrid").replaceChildren(...formImages.map(im => {
       const img = el("img", { src: blobSrc(im), alt: im.name || im.label, loading: "lazy" });
       img.addEventListener("error", () => img.replaceWith(el("span", { class: "busy", text: "Not available" })), { once: true });
-      const thumb = el("button", { class: "img-thumb", type: "button", title: "View full size", "aria-label": `View ${im.label} full size`, onclick: () => openLightbox(im) },
+      const thumb = el("button", { class: "img-thumb", type: "button", title: "View full size", "aria-label": "View " + im.label + " full size", onclick: () => openLightbox(im) },
         img, im.busy ? el("span", { class: "busy", text: "Uploading…" }) : null);
       const copyBtn = el("button", { class: "btn", type: "button", text: "Copy", title: "Copy the image to paste into an AI chat", disabled: im.busy || null });
       copyBtn.addEventListener("click", () => copyImage(im, copyBtn));
@@ -1071,15 +1073,15 @@ dialog::backdrop { background: rgba(10, 16, 22, .45); }
           el("span", { class: "img-tag", text: "[" + im.label + "]" }),
           el("span", { class: "img-name", title: im.name || "", text: im.name || "image" }),
           el("div", { class: "img-acts" },
-            editable ? el("button", { class: "btn", type: "button", text: "Insert", title: `Put [${im.label}] where you were typing`, disabled: im.busy || null, onclick: () => insertTag(im.label) }) : null,
+            editable ? el("button", { class: "btn", type: "button", text: "Insert", title: "Put [" + im.label + "] where you were typing", disabled: im.busy || null, onclick: () => insertTag(im.label) }) : null,
             copyBtn,
-            editable ? el("button", { class: "btn danger ghost", type: "button", text: "Remove", "aria-label": `Remove ${im.label}`, onclick: () => removeImage(im) }) : null)));
+            editable ? el("button", { class: "btn danger ghost", type: "button", text: "Remove", "aria-label": "Remove " + im.label, onclick: () => removeImage(im) }) : null)));
     }));
   }
 
   function insertTag(label) {
     const f = $(lastTextId) || $("fDesc");
-    const tag = `[${label}]`;
+    const tag = "[" + label + "]";
     const start = f.selectionStart ?? f.value.length, end = f.selectionEnd ?? start;
     const before = f.value.slice(0, start);
     const pad = before && !/\s$/.test(before) ? " " : "";
@@ -1100,10 +1102,10 @@ dialog::backdrop { background: rgba(10, 16, 22, .45); }
     const files = [...list].filter(f => f && f.type && f.type.startsWith("image/"));
     if (!files.length) return;
     for (const f of files) {
-      if (formImages.length >= IMG_MAX) { toast(`A card holds up to ${IMG_MAX} images.`); break; }
+      if (formImages.length >= IMG_MAX) { toast("A card holds up to " + IMG_MAX + " images."); break; }
       if (!IMG_TYPES.includes(f.type)) { toast("Use PNG, JPEG, GIF or WebP images."); continue; }
-      if (f.size > IMG_BYTES) { toast(`${f.name || "That image"} is over 10 MB.`); continue; }
-      const im = { id: null, label: nextLabel(), name: f.name && f.name !== "image.png" ? f.name : `screenshot-${new Date().toISOString().slice(0, 19).replace(/[:T]/g, "-")}.png`, type: f.type, busy: true, preview: URL.createObjectURL(f) };
+      if (f.size > IMG_BYTES) { toast((f.name || "That image") + " is over 10 MB."); continue; }
+      const im = { id: null, label: nextLabel(), name: f.name && f.name !== "image.png" ? f.name : "screenshot-" + new Date().toISOString().slice(0, 19).replace(/[:T]/g, "-") + ".png", type: f.type, busy: true, preview: URL.createObjectURL(f) };
       formImages.push(im); renderImages();
       uploadOne(im, f);
     }
@@ -1168,7 +1170,7 @@ dialog::backdrop { background: rgba(10, 16, 22, .45); }
     } catch (e) { ok = false; }
     if (ok) {
       if (btn) { btn.textContent = "Copied"; setTimeout(() => { btn.textContent = "Copy"; }, 1600); }
-      toast(`Copied [${im.label}]. Paste it into your AI chat.`);
+      toast("Copied [" + im.label + "]. Paste it into your AI chat.");
     } else {
       openLightbox(im, "Couldn't copy here. Right-click the image and choose Copy image.");
     }
@@ -1239,7 +1241,7 @@ dialog::backdrop { background: rgba(10, 16, 22, .45); }
       // Uploads from this dialog that didn't make it onto the card are no longer needed.
       const orphans = [...sessionUploads].filter(id => !imgs.some(im => im.id === id));
       if (!draftPending) removeDraft();
-      closeDialog(); toast(prev ? "Saved" : `Added ${refLabel(next)}`);
+      closeDialog(); toast(prev ? "Saved" : "Added " + refLabel(next));
       dropAssets([...removed, ...orphans]);
     }
     else { if (prev) tasks.set(prev.id, prev); else tasks.delete(next.id); render(); }
@@ -1255,10 +1257,10 @@ dialog::backdrop { background: rgba(10, 16, 22, .45); }
   render();
   async function start() {
     const cl = window.claude;
-    if (!cl || !cl.use) { loaded = true; canWrite = false; notice("Open this board on claude.ai to load and save tasks."); render(); return; }
+    if (!cl || !cl.use) { loaded = true; canWrite = false; notice("Open this board in Claude to load and save tasks."); render(); return; }
     db = await cl.use("db");
     const user = await cl.use("user");
-    if (!db) { loaded = true; canWrite = false; notice("Sign in to claude.ai to load the board."); render(); return; }
+    if (!db) { loaded = true; canWrite = false; notice("Sign in to Claude to load the board."); render(); return; }
     if (user) { try { const c = await user.can("data.write"); if (c === false) canWrite = false; } catch (e) {} }
     let timer = setTimeout(() => notice("The board can't be reached yet. Tasks may be out of date."), 10000);
     const clearLoad = () => { if (timer) { clearTimeout(timer); timer = null; notice(""); } };

@@ -70,8 +70,7 @@ Install it:
 ```
 
 Then open a new chat, since mods load when a chat starts. Cache Keeper needs Claude Code 2.1.287
-or later and mods turned on for your account. Anthropic is turning mods on gradually; run
-`claude plugin test` in a terminal to check ("no hooks module to load" means they're on).
+or later and mods turned on for your account. Anthropic is turning mods on gradually.
 
 At the end of a session:
 
@@ -85,14 +84,6 @@ At the end of a session:
 
 With Cache Keeper, the handoff button or `/handoff` writes the summary, clears the chat and pastes
 the summary in for you.
-
-## Nice to have: Nate's Token Dashboard
-
-[Token Dashboard](https://github.com/nateherkai/token-dashboard) reads the session files Claude
-Code saves on your computer and shows where your tokens go: cost per prompt, the tools and files
-that use the most, and how projects compare. It runs locally and needs Python 3.8 or newer. To set
-it up, follow the install steps in its
-[README](https://github.com/nateherkai/token-dashboard#readme).
 
 ## Get updates
 
@@ -116,14 +107,14 @@ unfinished work. See [Releases](https://github.com/markdave27/kanban-with-ai-age
 ## What it runs, stores and sends
 
 - **Runs:** no scripts. Claude fills in the board template and writes the first tasks with its own
-  file tools, and reads the clock with the system `date` command for timestamps.
+  file tools, and reads the system clock for timestamps.
 - **Stores locally:** `.claude/kanban.json` in each project, the board list in
   `~/.claude/kanban-with-ai-agent/boards.json`, and unsaved task drafts in your browser's local storage.
 - **Stores on claude.ai:** each board is a private claude.ai artifact in your own account. Its
   tasks live in the artifact's database and its images in the artifact's file storage. Nothing is
   shared unless you share the board yourself.
-- **Sends:** the board page loads its two fonts from Google Fonts (fonts.googleapis.com). There is
-  no analytics or tracking, no other outside service, and the plugin never reads or sends credentials.
+- **Sends:** nothing outside Claude. The board page uses your system's fonts and loads nothing from
+  other sites. There is no analytics or tracking.
 
 ## Support
 

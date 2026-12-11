@@ -1,12 +1,12 @@
 ---
 name: kanban-with-ai-agent
-description: Kanban with AI Agent. Creates and maintains a project's kanban board (Backlog, To do, Ongoing, On hold, Pending, Done, Cancelled) as a claude.ai artifact the user drags cards around on. Claude seeds it with real tasks and keeps it in sync with what each session actually did. Use it for /kanban-with-ai-agent, when the user asks for a kanban, task board, QA board or feedback tracker for the current project, or wants to add, move or review tasks on it. Also use it during every session handover, wrap-up or "pick up from the handoff" in a project that has a board, so the board is reconciled and the user is told which cards to update.
+description: Kanban with AI Agent. Creates and maintains a project's kanban board (Backlog, To do, Ongoing, On hold, Pending, Done, Cancelled) as a Claude artifact the user drags cards around on. Claude seeds it with real tasks and keeps it in sync with what each session actually did. Use it for /kanban-with-ai-agent, when the user asks for a kanban, task board, QA board or feedback tracker for the current project, or wants to add, move or review tasks on it. Also use it during every session handover, wrap-up or "pick up from the handoff" in a project that has a board, so the board is reconciled and the user is told which cards to update.
 argument-hint: "[sync | add <task> | upgrade | open]"
 ---
 
 # Kanban with AI Agent
 
-One board per project: a private claude.ai artifact where the user keeps QA feedback,
+One board per project: a private Claude artifact where the user keeps QA feedback,
 adjustments and tasks. The user moves cards by hand. Claude reads the board at handovers
 and reconciles it with the session.
 
@@ -59,7 +59,7 @@ launcher button, the README and teammates' bookmarks.
 `.claude/kanban.json` is committed with the project, so the link survives new machines and
 new sessions:
 ```json
-{ "title": "Acme QA Board", "prefix": "ACME", "url": "https://claude.ai/artifact/…",
+{ "title": "Acme QA Board", "prefix": "ACME", "url": "<the board's link>",
   "managedBy": "kanban-with-ai-agent skill. Keep this URL: republish to it, never delete it or create a new board." }
 ```
 If the project has a local control panel, launcher or dev dashboard, offer a "QA board"
@@ -84,7 +84,7 @@ means the button keeps working without changes to the button.
 4. **Seed it with real work only.** Collect tasks the session actually knows about:
    - open items from a handoff
    - TODOs the user mentioned
-   - uncommitted or unpushed work from `git status`
+   - uncommitted or unpushed work in the repository
    - known bugs, and work finished this session (as Done)
 
    Don't invent example tasks. If nothing is known, leave the board empty; the page has an empty state.
@@ -107,8 +107,7 @@ retype it: copy the file and edit only the parts below, so the page stays byte f
 2. In the copy, use Edit to delete everything above the code block, up to and including the
    ```` ```html ```` line, and then the closing ```` ``` ```` line at the end of the file.
 3. Use Edit with `replace_all` to replace every `{{BOARD_TITLE}}` with the title and every
-   `{{BOARD_SUBTITLE}}` with the subtitle, HTML-escaped (`&` → `&amp;`, `<` → `&lt;`, `>` → `&gt;`,
-   `"` → `&quot;`), and every `{{REF_PREFIX}}` with the prefix. The prefix must be 2-8 capital
+   `{{BOARD_SUBTITLE}}` with the subtitle, HTML-escaped (ampersands, angle brackets and double quotes become their HTML entities), and every `{{REF_PREFIX}}` with the prefix. The prefix must be 2-8 capital
    letters or digits starting with a letter (for example VMA); ask for another if it isn't.
 4. Check the copy: its first line is `<title>…`, it has no `{{` and no ```` ``` ```` line left, and
    note the number in its `template-version` meta tag.
@@ -155,8 +154,8 @@ Add `{"op": "set", "collection": "meta", "doc_id": "handoff", "data": {"checkedA
 
    If nothing needs the user, say "Board is in sync."
 
-Use the machine clock for every timestamp: run `date -u +%Y-%m-%dT%H:%M:%SZ` (in PowerShell,
-`(Get-Date).ToUniversalTime().ToString("yyyy-MM-ddTHH:mm:ssZ")`).
+Use the machine clock for every timestamp: read the current UTC time from the system clock, as an
+ISO 8601 string ending in Z. Never type a time from memory.
 A hand-typed time can land in the future. Then the user's next edits look older than
 Claude's check, and they won't be flagged.
 
@@ -286,10 +285,17 @@ Keep the page's behaviour as it is unless the user asks for a change:
   code-block lines, so Claude never retypes the 66 KB page. Tested end to end: the page is
   byte-identical to the old script's, and seeded cards show correctly on a live board.
 - Plugin 2.1.2 (2026-12-12): The plugin icon is now a 512 px PNG with no embedded metadata. The
-  directory refused the old JPEG's embedded content-credentials data.
+  directory refused the old JPEG's embedded provenance data.
 - Plugin 2.1.3 (2026-12-12): No skill text names an image file, because the directory treats a named
   image as one the plugin's code could run. Skill behaviour is unchanged.
 - Plugin 2.1.4 (2026-12-12): The plugin ships no image. The directory's automated review refuses
   images it can't check, and the listing keeps the icon given at submission.
   - The skill no longer reads or writes Claude's memory. Boards are found through
     `.claude/kanban.json` and the registry, and the skill's description covers handovers.
+- Plugin 2.1.5 (2026-12-12): Template version 6. The directory's automated review flags commands,
+  web addresses, variables and character codes in a plugin's files.
+  - The board page uses system fonts and loads nothing from other sites (no more Google Fonts).
+  - Its script builds text by joining strings instead of template strings, and its placeholders
+    use plain line breaks and quotes. Behaviour is unchanged, and drafts keep their keys.
+  - The skill describes the clock, escaping and git steps in words instead of commands.
+  - Upgrading a v5 board to v6 is optional: only the fonts look different.

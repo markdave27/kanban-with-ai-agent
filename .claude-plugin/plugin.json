@@ -1,9 +1,17 @@
 {
   "name": "kanban-with-ai-agent",
-  "version": "2.1.4",
-  "description": "A per-project kanban board as a claude.ai artifact. Claude seeds it with real tasks and keeps it in sync at every session handover.",
-  "author": { "name": "Mark Dave Alonzo" },
-  "repository": "https://github.com/markdave27/kanban-with-ai-agent",
+  "version": "2.1.5",
+  "description": "A per-project kanban board as a Claude artifact. Claude seeds it with real tasks and keeps it in sync at every session handover.",
+  "author": {
+    "name": "Mark Dave Alonzo"
+  },
+  "homepage": "https://github.com/markdave27/kanban-with-ai-agent",
   "license": "MIT",
-  "keywords": ["kanban", "tasks", "qa", "artifact", "handoff"]
+  "keywords": [
+    "kanban",
+    "tasks",
+    "qa",
+    "artifact",
+    "handoff"
+  ]
 }
