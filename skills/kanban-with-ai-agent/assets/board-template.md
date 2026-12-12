@@ -1,15 +1,15 @@
 # Board page template
 
 The page Claude fills in for each project and publishes as the board artifact. Claude takes the
-single `html` code block below, replaces `{{BOARD_TITLE}}`, `{{BOARD_SUBTITLE}}` and
-`{{REF_PREFIX}}`, and writes the result to an `.html` file (see "Rendering the page" in SKILL.md).
+single `html` code block below, replaces `Board-Title-Here`, `Board-Subtitle-Here` and
+`PREFIXHERE`, and writes the result to an `.html` file (see "Rendering the page" in SKILL.md).
 
 Edit the page inside the code block. Keep it as the only code block in this file, and bump
 `template-version` in its meta tag when it changes.
 
 ```html
-<title>{{BOARD_TITLE}}</title>
-<meta name="kanban-with-ai-agent" content="template-version=7">
+<title>Board-Title-Here</title>
+<meta name="kanban-with-ai-agent" content="template-version=8">
 <meta name="claude:viewport-fit-sides" content="cover">
 <style>
 /* Layout: slim control bar on top, seven fixed-width lanes that scroll sideways inside their own track.
@@ -286,8 +286,8 @@ dialog::backdrop { background: rgba(10, 16, 22, .45); }
 
 <header class="bar">
   <div class="brand">
-    <h1>{{BOARD_TITLE}}</h1>
-    <span class="sub">{{BOARD_SUBTITLE}}</span>
+    <h1>Board-Title-Here</h1>
+    <span class="sub">Board-Subtitle-Here</span>
   </div>
   <div class="grow"></div>
   <div class="sync-panel" id="syncPanel" aria-live="polite">
@@ -401,7 +401,7 @@ Do not stop untile every check passed"></textarea>
 
 <script>
 (() => {
-  const REF_PREFIX = "{{REF_PREFIX}}";
+  const REF_PREFIX = "PREFIXHERE";
   const COLUMNS = [
     { id: "backlog",   name: "Backlog",   color: "--s-backlog",   hint: "Ideas and findings not scheduled yet" },
     { id: "todo",      name: "To do",     color: "--s-todo",      hint: "Scheduled. Click the priority tag to change it" },

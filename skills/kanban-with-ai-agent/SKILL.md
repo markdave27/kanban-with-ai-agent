@@ -15,8 +15,8 @@ When the board and the session disagree, Claude flags the card and tells the use
 change. It doesn't silently overwrite the user's edits.
 
 Files in this skill (paths relative to this SKILL.md):
-- `assets/board-template.md`: the page template, as the one `html` code block in that file, with `{{BOARD_TITLE}}`, `{{BOARD_SUBTITLE}}` and
-  `{{REF_PREFIX}}` placeholders and a `template-version` meta tag (`<meta name="kanban-with-ai-agent">`;
+- `assets/board-template.md`: the page template, as the one `html` code block in that file, with `Board-Title-Here`, `Board-Subtitle-Here` and
+  `PREFIXHERE` placeholders and a `template-version` meta tag (`<meta name="kanban-with-ai-agent">`;
   boards published before plugin 2.0.0 carry it as `<meta name="kanban-with-claude">`, which counts the same)
 - `references/data-model.md`: task fields, sync states and how to write each case. Read it before any write.
 
@@ -106,10 +106,10 @@ retype it: copy the file and edit only the parts below, so the page stays byte f
 1. Copy `assets/board-template.md` to `<scratchpad>/<slug>-board.html` (a plain file copy).
 2. In the copy, use Edit to delete everything above the code block, up to and including the
    ```` ```html ```` line, and then the closing ```` ``` ```` line at the end of the file.
-3. Use Edit with `replace_all` to replace every `{{BOARD_TITLE}}` with the title and every
-   `{{BOARD_SUBTITLE}}` with the subtitle, HTML-escaped (ampersands, angle brackets and double quotes become their HTML entities), and every `{{REF_PREFIX}}` with the prefix. The prefix must be 2-8 capital
+3. Use Edit with `replace_all` to replace every `Board-Title-Here` with the title and every
+   `Board-Subtitle-Here` with the subtitle, HTML-escaped (ampersands, angle brackets and double quotes become their HTML entities), and every `PREFIXHERE` with the prefix. The prefix must be 2-8 capital
    letters or digits starting with a letter (for example VMA); ask for another if it isn't.
-4. Check the copy: its first line is `<title>…`, it has no `{{` and no ```` ``` ```` line left, and
+4. Check the copy: its first line is `<title>…`, none of the three placeholder words is left, there is no ```` ``` ```` line left, and
    note the number in its `template-version` meta tag.
 
 ### Seeding cards
@@ -305,3 +305,6 @@ Keep the page's behaviour as it is unless the user asks for a change:
   - The skill names fewer project files. The manifest lists no homepage, and the README's handoff
     section has no install steps for other plugins.
   - Behaviour is unchanged. Upgrading a board to v7 is optional.
+- Plugin 2.1.7 (2026-12-12): Template version 8. The template's fill-in placeholders are plain
+  words (Board-Title-Here, Board-Subtitle-Here and PREFIXHERE) instead of names in double braces,
+  which the directory reads as variables. Behaviour is unchanged. Upgrading a board to v8 is optional.
