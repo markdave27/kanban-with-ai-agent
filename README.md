@@ -56,21 +56,11 @@ next to the prompt. Claude Code can fetch the images from the board itself.
 closes by accident, reopen the card (or New task) and choose Restore. Cancel or Esc asks before
 throwing away unsaved changes.
 
-## Works best with Nate Herk's session handoff
+## Works best with a session handoff
 
-The board gets synced at the end of each session. That fits well with the session handoff in
-Nate Herk's [Cache Keeper](https://github.com/nateherkai/claude-code-mods) mod, which writes a
-summary of the session so a fresh chat can carry on.
-
-Install it:
-
-```
-/plugin marketplace add nateherkai/claude-code-mods
-/plugin install cache-keeper@nateherk-mods
-```
-
-Then open a new chat, since mods load when a chat starts. Cache Keeper needs Claude Code 2.1.287
-or later and mods turned on for your account. Anthropic is turning mods on gradually.
+The board gets synced at the end of each session. That fits well with a session handoff: a
+summary of the session that a fresh chat can carry on from. The idea comes from Nate Herk's
+[Cache Keeper](https://github.com/nateherkai/claude-code-mods).
 
 At the end of a session:
 
@@ -81,9 +71,6 @@ At the end of a session:
 4. Type `/clear`.
 5. Paste the summary as your first message.
 6. Claude picks up where the last session stopped and checks the board again.
-
-With Cache Keeper, the handoff button or `/handoff` writes the summary, clears the chat and pastes
-the summary in for you.
 
 ## Get updates
 

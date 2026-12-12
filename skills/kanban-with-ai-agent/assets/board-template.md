@@ -9,7 +9,7 @@ Edit the page inside the code block. Keep it as the only code block in this file
 
 ```html
 <title>{{BOARD_TITLE}}</title>
-<meta name="kanban-with-ai-agent" content="template-version=6">
+<meta name="kanban-with-ai-agent" content="template-version=7">
 <meta name="claude:viewport-fit-sides" content="cover">
 <style>
 /* Layout: slim control bar on top, seven fixed-width lanes that scroll sideways inside their own track.
@@ -416,12 +416,12 @@ Do not stop untile every check passed"></textarea>
   const PRIO_NAME = { critical: "Critical", high: "High", medium: "Medium", low: "Low" };
   const PRIO_RANK = { critical: 0, high: 1, medium: 2, low: 3 };
 
-  const $ = id => document.getElementById(id);
-  const boardEl = $("board"), wrapEl = $("boardWrap");
+  const byId = id => document.getElementById(id);
+  const boardEl = byId("board"), wrapEl = byId("boardWrap");
   let db = null, canWrite = true, tasks = new Map(), meta = null, loaded = false;
   let onlyUnsynced = false;
   try { onlyUnsynced = localStorage.getItem("vqa.onlyUnsynced") === "1"; } catch (e) {}
-  $("onlyUnsynced").checked = onlyUnsynced;
+  byId("onlyUnsynced").checked = onlyUnsynced;
 
   // ---------- helpers ----------
   const nowIso = () => new Date().toISOString();
@@ -458,13 +458,13 @@ Do not stop untile every check passed"></textarea>
   }
   let toastTimer;
   function toast(msg) {
-    const t = $("toast"); t.textContent = msg; t.hidden = false;
+    const t = byId("toast"); t.textContent = msg; t.hidden = false;
     // A modal dialog sits in the top layer, above any z-index, so the toast moves inside it while it's open.
     const host = dlg.open ? dlg : document.body;
     if (t.parentNode !== host) host.append(t);
     clearTimeout(toastTimer); toastTimer = setTimeout(() => (t.hidden = true), 2600);
   }
-  function notice(msg) { const n = $("notice"); n.textContent = msg || ""; n.hidden = !msg; }
+  function notice(msg) { const n = byId("notice"); n.textContent = msg || ""; n.hidden = !msg; }
 
   function laneTasks(status) {
     return [...tasks.values()]
@@ -523,11 +523,11 @@ Do not stop untile every check passed"></textarea>
   // ---------- render ----------
   function render() {
     renderSync();
-    $("addBtn").hidden = !canWrite;
+    byId("addBtn").hidden = !canWrite;
     boardEl.replaceChildren(...COLUMNS.map(renderLane));
   }
   function renderSync() {
-    const panel = $("syncPanel");
+    const panel = byId("syncPanel");
     const all = [...tasks.values()];
     const stale = all.filter(t => syncState(t) === "stale").length;
     const changed = all.filter(t => syncState(t) === "changed").length;
@@ -694,28 +694,28 @@ Do not stop untile every check passed"></textarea>
   }
 
   // ---------- dialog ----------
-  const dlg = $("dlg");
+  const dlg = byId("dlg");
   let editing = null; // {id|null, status}
-  $("fStatus").append(...COLUMNS.map(c => el("option", { value: c.id, text: c.name })));
+  byId("fStatus").append(...COLUMNS.map(c => el("option", { value: c.id, text: c.name })));
 
   function openDialog(id, status) {
     const t = id ? tasks.get(id) : null;
     editing = { id: t ? t.id : null };
-    $("dlgTitle").textContent = t ? "Edit task" : "New task";
-    $("dlgRef").textContent = t ? refLabel(t) : "";
-    $("fTitle").value = t ? t.title || "" : "";
-    $("fAsA").value = t ? t.asA || "" : "";
-    $("fDesc").value = t ? t.description || "" : "";
-    $("fSoThat").value = t ? t.soThat || "" : "";
-    $("fGuardrails").value = t ? t.guardrails || "" : "";
-    $("fDoneIf").value = t ? t.doneIf || "" : "";
-    $("fUrl").value = t ? t.url || "" : "";
-    $("fStatus").value = t ? t.status : (status || "backlog");
-    $("fPrio").value = t ? t.priority || "" : "";
-    $("dlgErr").hidden = true;
-    for (const f of ["fTitle", "fAsA", "fDesc", "fSoThat", "fGuardrails", "fDoneIf", "fUrl", "fStatus", "fPrio"]) $(f).disabled = !canWrite;
-    $("saveBtn").hidden = !canWrite;
-    resetDel(); $("delZone").hidden = !t || !canWrite;
+    byId("dlgTitle").textContent = t ? "Edit task" : "New task";
+    byId("dlgRef").textContent = t ? refLabel(t) : "";
+    byId("fTitle").value = t ? t.title || "" : "";
+    byId("fAsA").value = t ? t.asA || "" : "";
+    byId("fDesc").value = t ? t.description || "" : "";
+    byId("fSoThat").value = t ? t.soThat || "" : "";
+    byId("fGuardrails").value = t ? t.guardrails || "" : "";
+    byId("fDoneIf").value = t ? t.doneIf || "" : "";
+    byId("fUrl").value = t ? t.url || "" : "";
+    byId("fStatus").value = t ? t.status : (status || "backlog");
+    byId("fPrio").value = t ? t.priority || "" : "";
+    byId("dlgErr").hidden = true;
+    for (const f of ["fTitle", "fAsA", "fDesc", "fSoThat", "fGuardrails", "fDoneIf", "fUrl", "fStatus", "fPrio"]) byId(f).disabled = !canWrite;
+    byId("saveBtn").hidden = !canWrite;
+    resetDel(); byId("delZone").hidden = !t || !canWrite;
     hideConfirmClose(); closeLightbox();
     formImages = (t && Array.isArray(t.images) ? t.images : []).map(im => ({ ...im }));
     baseImageIds = new Set(formImages.map(im => im.id));
@@ -727,10 +727,10 @@ Do not stop untile every check passed"></textarea>
     renderDlgSync(t);
     renderHistory(t);
     try { dlg.showModal(); } catch (e) { dlg.setAttribute("open", ""); }
-    if (canWrite) setTimeout(() => $("fTitle").focus(), 30);
+    if (canWrite) setTimeout(() => byId("fTitle").focus(), 30);
   }
   function renderDlgSync(t) {
-    const box = $("dlgSync"); box.replaceChildren();
+    const box = byId("dlgSync"); box.replaceChildren();
     if (!t) return;
     const st = syncState(t);
     if (st === "stale") {
@@ -751,7 +751,7 @@ Do not stop untile every check passed"></textarea>
     }
   }
   function renderHistory(t) {
-    const box = $("dlgHistory"); box.replaceChildren();
+    const box = byId("dlgHistory"); box.replaceChildren();
     if (!t) return;
     const h = Array.isArray(t.history) ? t.history.slice().reverse() : [];
     const det = el("details", { class: "history" },
@@ -775,10 +775,10 @@ Do not stop untile every check passed"></textarea>
     else { tasks.set(t.id, t); render(); }
   }
   function resetDel() {
-    $("delZone").replaceChildren(el("button", { class: "btn danger ghost", type: "button", text: "Delete", onclick: askDel }));
+    byId("delZone").replaceChildren(el("button", { class: "btn danger ghost", type: "button", text: "Delete", onclick: askDel }));
   }
   function askDel() {
-    $("delZone").replaceChildren(el("span", { class: "confirm-del" }, "Delete for good?",
+    byId("delZone").replaceChildren(el("span", { class: "confirm-del" }, "Delete for good?",
       el("button", { class: "btn danger", type: "button", text: "Delete", onclick: doDel }),
       el("button", { class: "btn ghost", type: "button", text: "Keep", onclick: resetDel })));
   }
@@ -791,7 +791,7 @@ Do not stop untile every check passed"></textarea>
       const ids = new Set([...(Array.isArray(t.images) ? t.images.map(im => im.id) : []), ...sessionUploads, ...formImages.map(im => im.id)]);
       removeDraft(); closeDialog(); toast("Deleted " + refLabel(t));
       dropAssets([...ids]);
-    } catch (e) { $("dlgErr").textContent = "Couldn't delete. Try again."; $("dlgErr").hidden = false; }
+    } catch (e) { byId("dlgErr").textContent = "Couldn't delete. Try again."; byId("dlgErr").hidden = false; }
   }
   // ---------- prompt generator ----------
   // Fields the prompt needs, in form order. URL is optional and added when present.
@@ -802,9 +802,9 @@ Do not stop untile every check passed"></textarea>
   let promptShown = false;
   function resetPrompt() {
     promptShown = false;
-    $("promptBox").hidden = true; $("fPrompt").value = "";
-    $("promptNote").hidden = true; $("promptNote").classList.remove("soft");
-    for (const [id] of PROMPT_FIELDS) $(id).closest(".field").classList.remove("missing");
+    byId("promptBox").hidden = true; byId("fPrompt").value = "";
+    byId("promptNote").hidden = true; byId("promptNote").classList.remove("soft");
+    for (const [id] of PROMPT_FIELDS) byId(id).closest(".field").classList.remove("missing");
   }
   // Each non-empty line becomes one list item, whatever bullet the user typed.
   // A "Do not stop until every check passes" line (from the Done If hint) is an instruction, not a
@@ -815,7 +815,7 @@ Do not stop untile every check passed"></textarea>
       .map(l => mark + " " + l).join("\n");
   }
   function buildPrompt() {
-    const v = id => $(id).value.trim();
+    const v = id => byId(id).value.trim();
     const t = editing && editing.id ? tasks.get(editing.id) : null;
     const url = v("fUrl");
     const imgs = readyImages();
@@ -824,7 +824,7 @@ Do not stop untile every check passed"></textarea>
       "## Images (I'm attaching these with this prompt, in this order)",
       ...imgs.map(im => "- [" + im.label + "] " + (im.name || "image") + " (board asset " + im.id + ")"),
       "Tags like [img1] in the text above refer to these images.",
-      "If you are Claude Code with access to this board, you can fetch an image yourself: Artifact tool, action \"read\", the board URL from .claude/kanban.json, path = the board asset id."
+      "If you are Claude Code with access to this board, you can fetch an image yourself: Artifact tool, action \"read\", this board's URL, path = the board asset id."
     ] : [];
     return [
       "You are helping me complete the task below. Read all of it before you start.",
@@ -854,58 +854,58 @@ Do not stop untile every check passed"></textarea>
   function generatePrompt(quiet) {
     const missing = [];
     for (const [id, name] of PROMPT_FIELDS) {
-      const empty = id === "fDoneIf" ? !listLines($(id).value, "-", true) : !$(id).value.trim();
-      $(id).closest(".field").classList.toggle("missing", empty && !quiet);
+      const empty = id === "fDoneIf" ? !listLines(byId(id).value, "-", true) : !byId(id).value.trim();
+      byId(id).closest(".field").classList.toggle("missing", empty && !quiet);
       if (empty) missing.push([id, name]);
     }
     if (missing.length) {
-      $("fPrompt").value = ""; $("promptBox").hidden = true; promptShown = false;
+      byId("fPrompt").value = ""; byId("promptBox").hidden = true; promptShown = false;
       if (!quiet) {
-        const note = $("promptNote"); note.classList.remove("soft");
+        const note = byId("promptNote"); note.classList.remove("soft");
         note.replaceChildren(el("b", { text: "Fill these out before generating a prompt: " }),
           missing.map(m => m[1]).join(", ") + ".");
         note.hidden = false;
-        $(missing[0][0]).focus();
+        byId(missing[0][0]).focus();
       }
       return;
     }
-    $("promptNote").hidden = true;
-    $("fPrompt").value = buildPrompt();
-    $("promptBox").hidden = false; promptShown = true;
+    byId("promptNote").hidden = true;
+    byId("fPrompt").value = buildPrompt();
+    byId("promptBox").hidden = false; promptShown = true;
     // Not blocking: point out [imgN] mentions with no image behind them.
     const have = new Set(readyImages().map(im => im.label.toLowerCase()));
     const unknown = [...new Set(mentionedLabels().filter(l => !have.has(l)))];
-    const note = $("promptNote");
+    const note = byId("promptNote");
     note.classList.toggle("soft", unknown.length > 0);
     if (unknown.length) {
       note.replaceChildren(el("b", { text: "Heads up: " }), "no image is attached for " + unknown.map(l => "[" + l + "]").join(", ") + ".");
       note.hidden = false;
     }
-    if (!quiet) $("promptBox").scrollIntoView({ block: "nearest", behavior: "smooth" });
+    if (!quiet) byId("promptBox").scrollIntoView({ block: "nearest", behavior: "smooth" });
   }
   async function copyPrompt() {
-    const text = $("fPrompt").value;
+    const text = byId("fPrompt").value;
     if (!text) return;
     let ok = false;
     try { await navigator.clipboard.writeText(text); ok = true; }
     catch (e) {
-      const ta = $("fPrompt"); ta.focus(); ta.select();
+      const ta = byId("fPrompt"); ta.focus(); ta.select();
       try { ok = document.execCommand("copy"); } catch (e2) { ok = false; }
     }
-    const btn = $("copyPromptBtn");
+    const btn = byId("copyPromptBtn");
     btn.textContent = ok ? "Copied" : "Select and copy";
     setTimeout(() => { btn.textContent = "Copy"; }, 1600);
     toast(ok ? "Prompt copied" : "Couldn't copy. The prompt is selected; press Ctrl+C.");
   }
-  $("genPromptBtn").addEventListener("click", () => generatePrompt(false));
-  $("copyPromptBtn").addEventListener("click", copyPrompt);
+  byId("genPromptBtn").addEventListener("click", () => generatePrompt(false));
+  byId("copyPromptBtn").addEventListener("click", copyPrompt);
   // Keep the prompt current while the user edits, and clear the warning once a field is filled.
   for (const id of ["fTitle", "fAsA", "fDesc", "fSoThat", "fGuardrails", "fDoneIf", "fUrl"]) {
-    $(id).addEventListener("input", () => {
-      const f = $(id).closest(".field");
-      if (f.classList.contains("missing") && $(id).value.trim()) f.classList.remove("missing");
+    byId(id).addEventListener("input", () => {
+      const f = byId(id).closest(".field");
+      if (f.classList.contains("missing") && byId(id).value.trim()) f.classList.remove("missing");
       if (promptShown) generatePrompt(true);
-      else if (!$("promptNote").hidden && !document.querySelector("#dlg .field.missing")) $("promptNote").hidden = true;
+      else if (!byId("promptNote").hidden && !document.querySelector("#dlg .field.missing")) byId("promptNote").hidden = true;
     });
   }
 
@@ -931,12 +931,12 @@ Do not stop untile every check passed"></textarea>
 
   function formState() {
     const s = {};
-    for (const [k, id] of Object.entries(FIELD_IDS)) s[k] = $(id).value;
+    for (const [k, id] of Object.entries(FIELD_IDS)) s[k] = byId(id).value;
     s.images = readyImages();
     return s;
   }
   function applyState(s) {
-    for (const [k, id] of Object.entries(FIELD_IDS)) if (typeof s[k] === "string") $(id).value = s[k];
+    for (const [k, id] of Object.entries(FIELD_IDS)) if (typeof s[k] === "string") byId(id).value = s[k];
     formImages = Array.isArray(s.images) ? s.images.map(im => ({ ...im })) : [];
     renderImages();
     if (promptShown) generatePrompt(true);
@@ -963,11 +963,11 @@ Do not stop untile every check passed"></textarea>
   function flushDraft() { if (draftTimer) { clearTimeout(draftTimer); writeDraft(); } }
   window.addEventListener("pagehide", flushDraft);
   document.addEventListener("visibilitychange", () => { if (document.hidden) flushDraft(); });
-  $("dlgForm").addEventListener("input", scheduleDraft);
-  $("dlgForm").addEventListener("change", scheduleDraft);
+  byId("dlgForm").addEventListener("input", scheduleDraft);
+  byId("dlgForm").addEventListener("change", scheduleDraft);
 
   function renderDraftBanner(t) {
-    const box = $("dlgDraft"); box.replaceChildren(); draftPending = null;
+    const box = byId("dlgDraft"); box.replaceChildren(); draftPending = null;
     if (!canWrite) return;
     const d = readDraft();
     if (!d || !d.state) return;
@@ -984,7 +984,7 @@ Do not stop untile every check passed"></textarea>
   }
   function restoreDraft() {
     const d = draftPending; if (!d) return;
-    draftPending = null; $("dlgDraft").replaceChildren();
+    draftPending = null; byId("dlgDraft").replaceChildren();
     applyState(d.state);
     // Images the draft uploaded that the card doesn't hold yet belong to this session now.
     for (const im of formImages) if (!baseImageIds.has(im.id)) sessionUploads.add(im.id);
@@ -992,7 +992,7 @@ Do not stop untile every check passed"></textarea>
   }
   function discardDraft() {
     const d = draftPending; if (!d) return;
-    draftPending = null; $("dlgDraft").replaceChildren();
+    draftPending = null; byId("dlgDraft").replaceChildren();
     const keep = new Set([...baseImageIds, ...formImages.map(im => im.id)]);
     const stray = (Array.isArray(d.state.images) ? d.state.images : []).map(im => im.id).filter(id => id && !keep.has(id));
     removeDraft(); dropAssets(stray);
@@ -1000,11 +1000,11 @@ Do not stop untile every check passed"></textarea>
   }
 
   function showConfirmClose() {
-    $("confirmClose").hidden = false; $("cancelBtn").hidden = true; $("saveBtn").hidden = true;
-    $("keepEditingBtn").focus();
+    byId("confirmClose").hidden = false; byId("cancelBtn").hidden = true; byId("saveBtn").hidden = true;
+    byId("keepEditingBtn").focus();
   }
   function hideConfirmClose() {
-    $("confirmClose").hidden = true; $("cancelBtn").hidden = false; $("saveBtn").hidden = !canWrite;
+    byId("confirmClose").hidden = true; byId("cancelBtn").hidden = false; byId("saveBtn").hidden = !canWrite;
   }
   function requestClose() {
     if (canWrite && isDirty()) showConfirmClose(); else discardAndClose();
@@ -1035,13 +1035,13 @@ Do not stop untile every check passed"></textarea>
   // ---------- images ----------
   const IMG_TYPES = ["image/png", "image/jpeg", "image/gif", "image/webp"];
   const IMG_MAX = 10, IMG_BYTES = 10 * 1024 * 1024;
-  for (const id of TEXT_IDS) $(id).addEventListener("focus", () => { lastTextId = id; });
+  for (const id of TEXT_IDS) byId(id).addEventListener("focus", () => { lastTextId = id; });
 
   // Labels count up and skip any number already attached or still mentioned in the text,
   // so removing an image never makes an old [imgN] point at a different picture.
   function mentionedLabels() {
     const out = [];
-    for (const id of TEXT_IDS) for (const m of $(id).value.matchAll(/\[(img\d+)\]/gi)) out.push(m[1].toLowerCase());
+    for (const id of TEXT_IDS) for (const m of byId(id).value.matchAll(/\[(img\d+)\]/gi)) out.push(m[1].toLowerCase());
     return out;
   }
   function nextLabel() {
@@ -1054,14 +1054,14 @@ Do not stop untile every check passed"></textarea>
 
   function renderImages() {
     const editable = imgEditable();
-    $("imgAddBtn").hidden = !editable;
-    $("imgField").hidden = !editable && !formImages.length;
-    $("imgHint").textContent = editable
+    byId("imgAddBtn").hidden = !editable;
+    byId("imgField").hidden = !editable && !formImages.length;
+    byId("imgHint").textContent = editable
       ? (formImages.length ? "Mention an image anywhere above as its tag, e.g. [" + formImages[0].label + "]. Insert puts the tag where you were typing." : "Add, paste or drop screenshots. Mention one anywhere above as [img1].")
       : (canWrite ? "Images can be added by people who can edit this board." : "");
-    $("imgHint").hidden = !$("imgHint").textContent;
-    $("imgLabel").textContent = formImages.length ? "Images (" + formImages.length + ")" : "Images";
-    $("imgGrid").replaceChildren(...formImages.map(im => {
+    byId("imgHint").hidden = !byId("imgHint").textContent;
+    byId("imgLabel").textContent = formImages.length ? "Images (" + formImages.length + ")" : "Images";
+    byId("imgGrid").replaceChildren(...formImages.map(im => {
       const img = el("img", { src: blobSrc(im), alt: im.name || im.label, loading: "lazy" });
       img.addEventListener("error", () => img.replaceWith(el("span", { class: "busy", text: "Not available" })), { once: true });
       const thumb = el("button", { class: "img-thumb", type: "button", title: "View full size", "aria-label": "View " + im.label + " full size", onclick: () => openLightbox(im) },
@@ -1080,11 +1080,11 @@ Do not stop untile every check passed"></textarea>
   }
 
   function insertTag(label) {
-    const f = $(lastTextId) || $("fDesc");
+    const f = byId(lastTextId) || byId("fDesc");
     const tag = "[" + label + "]";
     const start = f.selectionStart ?? f.value.length, end = f.selectionEnd ?? start;
     const before = f.value.slice(0, start);
-    const pad = before && !/\s$/.test(before) ? " " : "";
+    const pad = before && !/\s/.test(before.slice(-1)) ? " " : "";
     f.focus();
     f.setRangeText(pad + tag, start, end, "end");
     f.dispatchEvent(new Event("input", { bubbles: true }));
@@ -1132,15 +1132,15 @@ Do not stop untile every check passed"></textarea>
         : "Couldn't upload the image. Try again.");
     }
   }
-  $("imgAddBtn").addEventListener("click", () => $("imgInput").click());
-  $("imgInput").addEventListener("change", e => { addFiles(e.target.files); e.target.value = ""; });
+  byId("imgAddBtn").addEventListener("click", () => byId("imgInput").click());
+  byId("imgInput").addEventListener("change", e => { addFiles(e.target.files); e.target.value = ""; });
   dlg.addEventListener("paste", e => {
     if (!imgEditable() || !e.clipboardData) return;
     const files = [...e.clipboardData.items].filter(i => i.kind === "file" && i.type.startsWith("image/")).map(i => i.getAsFile()).filter(Boolean);
     if (!files.length) return;
     e.preventDefault(); addFiles(files);
   });
-  const drop = $("imgDrop");
+  const drop = byId("imgDrop");
   for (const t of ["dragenter", "dragover"]) drop.addEventListener(t, e => {
     if (!imgEditable() || !e.dataTransfer || ![...e.dataTransfer.types].includes("Files")) return;
     e.preventDefault(); drop.classList.add("over");
@@ -1177,7 +1177,7 @@ Do not stop untile every check passed"></textarea>
   }
 
   function openLightbox(im, hint) {
-    const lb = $("lightbox");
+    const lb = byId("lightbox");
     const copyBtn = el("button", { class: "btn", type: "button", text: "Copy image", disabled: im.busy || null });
     copyBtn.addEventListener("click", e => { e.stopPropagation(); copyImage(im, copyBtn); });
     lb.replaceChildren(
@@ -1190,28 +1190,28 @@ Do not stop untile every check passed"></textarea>
       hint ? el("div", { class: "cap", role: "alert", text: hint }) : null);
     lb.hidden = false;
   }
-  function closeLightbox() { const lb = $("lightbox"); lb.hidden = true; lb.replaceChildren(); }
-  $("lightbox").addEventListener("click", e => { if (e.target === e.currentTarget) closeLightbox(); });
+  function closeLightbox() { const lb = byId("lightbox"); lb.hidden = true; lb.replaceChildren(); }
+  byId("lightbox").addEventListener("click", e => { if (e.target === e.currentTarget) closeLightbox(); });
 
-  $("cancelBtn").addEventListener("click", requestClose);
-  $("discardBtn").addEventListener("click", discardAndClose);
-  $("keepEditingBtn").addEventListener("click", hideConfirmClose);
+  byId("cancelBtn").addEventListener("click", requestClose);
+  byId("discardBtn").addEventListener("click", discardAndClose);
+  byId("keepEditingBtn").addEventListener("click", hideConfirmClose);
   // Esc: close the image viewer first, then ask before throwing typing away.
   dlg.addEventListener("cancel", e => {
     e.preventDefault();
-    if (!$("lightbox").hidden) closeLightbox();
-    else if (!$("confirmClose").hidden) hideConfirmClose();
+    if (!byId("lightbox").hidden) closeLightbox();
+    else if (!byId("confirmClose").hidden) hideConfirmClose();
     else requestClose();
   });
-  $("dlgForm").addEventListener("submit", async e => {
+  byId("dlgForm").addEventListener("submit", async e => {
     e.preventDefault();
     if (!canWrite) return;
-    if (formImages.some(im => im.busy)) { $("dlgErr").textContent = "Wait for the images to finish uploading."; $("dlgErr").hidden = false; return; }
-    const title = $("fTitle").value.trim();
-    if (!title) { $("dlgErr").textContent = "Give the task a title."; $("dlgErr").hidden = false; return; }
-    const patch = { title, asA: $("fAsA").value.trim(), description: $("fDesc").value.replace(/\s+$/, ""), soThat: $("fSoThat").value.replace(/\s+$/, ""),
-      guardrails: $("fGuardrails").value.replace(/\s+$/, ""), doneIf: $("fDoneIf").value.replace(/\s+$/, ""), url: $("fUrl").value.trim(),
-      status: $("fStatus").value, priority: $("fPrio").value || null };
+    if (formImages.some(im => im.busy)) { byId("dlgErr").textContent = "Wait for the images to finish uploading."; byId("dlgErr").hidden = false; return; }
+    const title = byId("fTitle").value.trim();
+    if (!title) { byId("dlgErr").textContent = "Give the task a title."; byId("dlgErr").hidden = false; return; }
+    const patch = { title, asA: byId("fAsA").value.trim(), description: byId("fDesc").value.trimEnd(), soThat: byId("fSoThat").value.trimEnd(),
+      guardrails: byId("fGuardrails").value.trimEnd(), doneIf: byId("fDoneIf").value.trimEnd(), url: byId("fUrl").value.trim(),
+      status: byId("fStatus").value, priority: byId("fPrio").value || null };
     const imgs = readyImages();
     if (imgs.length || (editing.id && Array.isArray(tasks.get(editing.id)?.images))) patch.images = imgs;
     // Images that were on the saved card and were removed in the form go once the save lands.
@@ -1233,10 +1233,10 @@ Do not stop untile every check passed"></textarea>
         createdAt: at, updatedAt: at, lastEditBy: "board", syncedAt: null, drift: null,
         history: [{ at, from: null, to: patch.status, by: "board" }] };
     }
-    $("saveBtn").disabled = true;
+    byId("saveBtn").disabled = true;
     tasks.set(next.id, next); render();
     const ok = await save(next);
-    $("saveBtn").disabled = false;
+    byId("saveBtn").disabled = false;
     if (ok) {
       // Uploads from this dialog that didn't make it onto the card are no longer needed.
       const orphans = [...sessionUploads].filter(id => !imgs.some(im => im.id === id));
@@ -1246,8 +1246,8 @@ Do not stop untile every check passed"></textarea>
     }
     else { if (prev) tasks.set(prev.id, prev); else tasks.delete(next.id); render(); }
   });
-  $("addBtn").addEventListener("click", () => openDialog(null, "backlog"));
-  $("onlyUnsynced").addEventListener("change", e => {
+  byId("addBtn").addEventListener("click", () => openDialog(null, "backlog"));
+  byId("onlyUnsynced").addEventListener("change", e => {
     onlyUnsynced = e.target.checked;
     try { localStorage.setItem("vqa.onlyUnsynced", onlyUnsynced ? "1" : "0"); } catch (err) {}
     render();

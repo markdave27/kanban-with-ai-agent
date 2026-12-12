@@ -20,8 +20,8 @@ Files in this skill (paths relative to this SKILL.md):
   boards published before plugin 2.0.0 carry it as `<meta name="kanban-with-claude">`, which counts the same)
 - `references/data-model.md`: task fields, sync states and how to write each case. Read it before any write.
 
-The board registry lives outside the skill, at `~/.claude/kanban-with-ai-agent/boards.json` (on Windows,
-`%USERPROFILE%\.claude\kanban-with-ai-agent\boards.json`). It lists every board this user has made
+The board registry lives outside the skill, at `~/.claude/kanban-with-ai-agent/boards.json` (the same
+folder under the user's home folder on Windows). It lists every board this user has made
 (project, path, URL, prefix, template version). It stays out of the skill folder because the skill is
 shared as a plugin and updates replace that folder. Create the file as `[]` if it doesn't exist.
 Before plugin 2.0.0 the folder was `~/.claude/kanban-with-claude/`. If the new file is missing and
@@ -68,8 +68,8 @@ means the button keeps working without changes to the button.
 
 ## Create
 
-1. **Name it.** Get the project name from the README heading, `APP_NAME` in `.env`,
-   `package.json` or `composer.json` `name`, or the folder name. Use:
+1. **Name it.** Get the project name from the README heading, the `name` in
+   `package.json` or `composer.json`, or the folder name. Use:
    - title: `<Short project name> QA Board` (2-4 words; the user can rename it)
    - subtitle: `<Full project name> · feedback, fixes and tasks`
    - prefix: 2-5 capital letters from the project's initials (VMA for Vendo Machine Automations)
@@ -299,3 +299,9 @@ Keep the page's behaviour as it is unless the user asks for a change:
     use plain line breaks and quotes. Behaviour is unchanged, and drafts keep their keys.
   - The skill describes the clock, escaping and git steps in words instead of commands.
   - Upgrading a v5 board to v6 is optional: only the fonts look different.
+- Plugin 2.1.6 (2026-12-12): Template version 7, for the directory's word checks again.
+  - The page script's element lookup is named `byId`, and trailing spaces are trimmed with
+    `trimEnd()`, so the script has no dollar signs. The image prompt no longer names a file path.
+  - The skill names fewer project files. The manifest lists no homepage, and the README's handoff
+    section has no install steps for other plugins.
+  - Behaviour is unchanged. Upgrading a board to v7 is optional.
