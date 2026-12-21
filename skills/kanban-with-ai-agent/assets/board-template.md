@@ -9,7 +9,7 @@ Edit the page inside the code block. Keep it as the only code block in this file
 
 ```html
 <title>Board-Title-Here</title>
-<meta name="kanban-with-ai-agent" content="template-version=8">
+<meta name="kanban-with-ai-agent" content="template-version=9">
 <meta name="claude:viewport-fit-sides" content="cover">
 <style>
 /* Layout: slim control bar on top, seven fixed-width lanes that scroll sideways inside their own track.
@@ -183,6 +183,9 @@ button, input, select, textarea { font: inherit; color: inherit; }
 }
 .card-foot { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; font-size: 11.5px; color: var(--muted); }
 .card-foot .when { margin-left: auto; font-variant-numeric: tabular-nums; }
+.guide-btn { display: inline-flex; align-items: center; padding: 2px 9px; border-radius: 6px; border: 1px solid var(--accent); color: var(--accent); font-weight: 700; font-size: 11.5px; text-decoration: none; }
+.guide-btn:hover { background: var(--accent); color: var(--accent-ink); }
+a.btn { color: inherit; text-decoration: none; }
 .prio {
   font-size: 11px; font-weight: 700; letter-spacing: .03em; text-transform: uppercase;
   padding: 1px 7px; border-radius: 4px; border: 1px solid currentColor; background: transparent; cursor: pointer;
@@ -383,6 +386,7 @@ Do not stop untile every check passed"></textarea>
     </div>
     <div class="dlg-foot">
       <button class="btn" type="button" id="genPromptBtn">Generate Prompt</button>
+      <a class="btn" id="guideLink" target="_blank" rel="noopener" hidden>Open guide</a>
       <span id="delZone"><button class="btn danger ghost" type="button" id="delBtn">Delete</button></span>
       <span class="grow"></span>
       <span class="confirm-close" id="confirmClose" role="alert" hidden>
@@ -419,6 +423,9 @@ Do not stop untile every check passed"></textarea>
   const byId = id => document.getElementById(id);
   const boardEl = byId("board"), wrapEl = byId("boardWrap");
   let db = null, canWrite = true, tasks = new Map(), meta = null, loaded = false;
+  // Guide links show only to the board's owner, even when the board is shared.
+  let isOwner = false;
+  const guideHref = t => (isOwner && typeof t.guideUrl === "string" && t.guideUrl.startsWith("https:")) ? t.guideUrl : null;
   let onlyUnsynced = false;
   try { onlyUnsynced = localStorage.getItem("vqa.onlyUnsynced") === "1"; } catch (e) {}
   byId("onlyUnsynced").checked = onlyUnsynced;
@@ -581,7 +588,8 @@ Do not stop untile every check passed"></textarea>
     li.append(el("div", { class: "card-foot" },
       el("span", { text: t.lastEditBy === "claude" ? "by Claude" : "on board" }),
       Array.isArray(t.images) && t.images.length ? el("span", { text: "· " + t.images.length + (t.images.length === 1 ? " image" : " images") }) : null,
-      el("span", { class: "when", title: fmt(t.updatedAt), text: rel(t.updatedAt) })));
+      el("span", { class: "when", title: fmt(t.updatedAt), text: rel(t.updatedAt) }),
+      guideHref(t) ? el("a", { class: "guide-btn", href: guideHref(t), target: "_blank", rel: "noopener", title: "Open the step by step guide for this task (only you see this)", text: "Guide", onclick: e => e.stopPropagation(), onkeydown: e => e.stopPropagation() }) : null));
     li.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); openDialog(t.id); } });
     li.addEventListener("pointerdown", e => startPointer(e, t.id, li));
     return li;
@@ -597,7 +605,7 @@ Do not stop untile every check passed"></textarea>
   // ---------- drag and drop (pointer based, works with mouse, pen and touch) ----------
   let drag = null;
   function startPointer(e, id, card) {
-    if (e.button !== 0 || e.target.closest("button")) return;
+    if (e.button !== 0 || e.target.closest("button, a")) return;
     const p = { id, card, x: e.clientX, y: e.clientY, pid: e.pointerId, type: e.pointerType, active: false, timer: null };
     drag = p;
     if (p.type === "touch") {
@@ -712,6 +720,8 @@ Do not stop untile every check passed"></textarea>
     byId("fUrl").value = t ? t.url || "" : "";
     byId("fStatus").value = t ? t.status : (status || "backlog");
     byId("fPrio").value = t ? t.priority || "" : "";
+    const gh = t ? guideHref(t) : null;
+    byId("guideLink").hidden = !gh; if (gh) byId("guideLink").href = gh; else byId("guideLink").removeAttribute("href");
     byId("dlgErr").hidden = true;
     for (const f of ["fTitle", "fAsA", "fDesc", "fSoThat", "fGuardrails", "fDoneIf", "fUrl", "fStatus", "fPrio"]) byId(f).disabled = !canWrite;
     byId("saveBtn").hidden = !canWrite;
@@ -1262,6 +1272,7 @@ Do not stop untile every check passed"></textarea>
     const user = await cl.use("user");
     if (!db) { loaded = true; canWrite = false; notice("Sign in to Claude to load the board."); render(); return; }
     if (user) { try { const c = await user.can("data.write"); if (c === false) canWrite = false; } catch (e) {} }
+    if (user) { try { isOwner = (await user.isOwner()) === true; } catch (e) { isOwner = false; } }
     let timer = setTimeout(() => notice("The board can't be reached yet. Tasks may be out of date."), 10000);
     const clearLoad = () => { if (timer) { clearTimeout(timer); timer = null; notice(""); } };
     db.collection("tasks").onSnapshot(snap => {
