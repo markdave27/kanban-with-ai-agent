@@ -232,6 +232,8 @@ Keep the page's behaviour as it is unless the user asks for a change:
   "Discard changes?" inside the page. Save works as it always did and clears the draft.
 - A card with a `guideUrl` shows a Guide button on the card and an "Open guide" button in the dialog,
   only to the board's owner. Other viewers of a shared or public board never see it.
+- A card with `runOn` shows a "Safe on live" or "Dev first" tag (reason in the tooltip), also only to
+  the board's owner.
 - Cards hold up to 10 images (PNG, JPEG, GIF, WebP, 10 MB each), added by button, paste or drop.
   Only people who can edit the board can add them. Each image gets a fixed tag (`[img1]`…) to
   mention in any field, plus Insert, Copy (as PNG, for pasting into an AI chat) and Remove.
@@ -314,4 +316,6 @@ Keep the page's behaviour as it is unless the user asks for a change:
   - New optional field `guideUrl`. When set, the board's owner sees a Guide button on the card and
     an "Open guide" button in the task dialog; everyone else sees neither, even on a public board.
   - Claude writes `guideUrl` with an `update` (no form field). Keep the guide artifact private.
+  - New optional fields `runOn` (`live` or `dev`) and `runOnNote`: an owner-only "Safe on live" or
+    "Dev first" tag on the card and in the dialog.
   - No migration needed. Upgrading a board to v9 is optional unless you want guide buttons.

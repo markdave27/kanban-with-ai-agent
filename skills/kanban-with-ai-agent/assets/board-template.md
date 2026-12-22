@@ -186,6 +186,9 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .guide-btn { display: inline-flex; align-items: center; padding: 2px 9px; border-radius: 6px; border: 1px solid var(--accent); color: var(--accent); font-weight: 700; font-size: 11.5px; text-decoration: none; }
 .guide-btn:hover { background: var(--accent); color: var(--accent-ink); }
 a.btn { color: inherit; text-decoration: none; }
+.env-tag { display: inline-flex; align-items: center; padding: 1px 7px; border-radius: 5px; font-size: 10.5px; font-weight: 700; border: 1px solid; }
+.env-tag.live { color: var(--s-done); border-color: var(--s-done); }
+.env-tag.dev { color: var(--s-ongoing); border-color: var(--s-ongoing); }
 .prio {
   font-size: 11px; font-weight: 700; letter-spacing: .03em; text-transform: uppercase;
   padding: 1px 7px; border-radius: 4px; border: 1px solid currentColor; background: transparent; cursor: pointer;
@@ -387,6 +390,7 @@ Do not stop untile every check passed"></textarea>
     <div class="dlg-foot">
       <button class="btn" type="button" id="genPromptBtn">Generate Prompt</button>
       <a class="btn" id="guideLink" target="_blank" rel="noopener" hidden>Open guide</a>
+      <span class="env-tag" id="envChip" hidden></span>
       <span id="delZone"><button class="btn danger ghost" type="button" id="delBtn">Delete</button></span>
       <span class="grow"></span>
       <span class="confirm-close" id="confirmClose" role="alert" hidden>
@@ -426,6 +430,9 @@ Do not stop untile every check passed"></textarea>
   // Guide links show only to the board's owner, even when the board is shared.
   let isOwner = false;
   const guideHref = t => (isOwner && typeof t.guideUrl === "string" && t.guideUrl.startsWith("https:")) ? t.guideUrl : null;
+  // Where a task may run: "live" (safe on the live site) or "dev" (test on dev first). Owner only, like guides.
+  const ENV_NAME = { live: "Safe on live", dev: "Dev first" };
+  const envOf = t => (isOwner && (t.runOn === "live" || t.runOn === "dev")) ? t.runOn : null;
   let onlyUnsynced = false;
   try { onlyUnsynced = localStorage.getItem("vqa.onlyUnsynced") === "1"; } catch (e) {}
   byId("onlyUnsynced").checked = onlyUnsynced;
@@ -582,6 +589,7 @@ Do not stop untile every check passed"></textarea>
     }
     if (st === "stale") top.append(el("span", { class: "flag stale", title: t.drift?.note || "", text: "Out of date" }));
     if (st === "changed") top.append(el("span", { class: "flag changed", text: "Changed since check" }));
+    if (envOf(t)) top.append(el("span", { class: "env-tag " + envOf(t), title: t.runOnNote || "", text: ENV_NAME[envOf(t)] }));
     li.append(top, el("div", { class: "card-title", text: t.title || "(untitled)" }));
     if (t.asA) li.append(el("div", { class: "card-as" }, "As a ", el("b", { text: t.asA })));
     if (t.description) li.append(el("div", { class: "card-desc", text: t.description }));
@@ -722,6 +730,8 @@ Do not stop untile every check passed"></textarea>
     byId("fPrio").value = t ? t.priority || "" : "";
     const gh = t ? guideHref(t) : null;
     byId("guideLink").hidden = !gh; if (gh) byId("guideLink").href = gh; else byId("guideLink").removeAttribute("href");
+    const env = t ? envOf(t) : null, chip = byId("envChip");
+    chip.hidden = !env; chip.className = "env-tag" + (env ? " " + env : ""); chip.textContent = env ? ENV_NAME[env] : ""; chip.title = env ? t.runOnNote || "" : "";
     byId("dlgErr").hidden = true;
     for (const f of ["fTitle", "fAsA", "fDesc", "fSoThat", "fGuardrails", "fDoneIf", "fUrl", "fStatus", "fPrio"]) byId(f).disabled = !canWrite;
     byId("saveBtn").hidden = !canWrite;
